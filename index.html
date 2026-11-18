@@ -6258,7 +6258,7 @@ service cloud.firestore {
       contract={id:newId('contract'),companyId:state.currentCompanyId,leadId:lead.id,proposalId,clientId:client.id,clientName:lead.name,value,signedAt:'',status:'Aguardando assinatura',paymentMethod,notes:`Contrato gerado automaticamente ao mover o card para Fechado. Cliente: ${lead.name}${documentNo?` · Documento: ${documentNo}`:''}${city?` · Cidade: ${city}`:''}.`,createdAt:todayISO(),updatedAt:now};
       state.contracts.unshift(contract);createdContract=true;
     }else{
-      Object.assign(contract,{leadId:contract.leadId||lead.id,proposalId:contract.proposalId||proposalId,clientId:contract.clientId||client.id,value:contract.value||value,paymentMethod:contract.paymentMethod||paymentMethod,updatedAt:now});
+      Object.assign(contract,{leadId:lead.id,proposalId:proposalId||contract.proposalId||'',clientId:client.id,clientName:lead.name||contract.clientName||'',value:Number(value||0),paymentMethod:paymentMethod||contract.paymentMethod||'',updatedAt:now});
     }
 
     let homologation=companyRows('homologations').find(row=>(proposalId&&row.proposalId===proposalId)||row.leadId===lead.id||(row.clientName||'').toLowerCase()===String(lead.name||'').toLowerCase());
@@ -7780,17 +7780,52 @@ O registro será removido do CRM. O arquivo original continuará protegido no Go
 
   async function generateMaintenanceContractFromProposal(p,{open=true}={}){
     if(!p||p.status!=='Fechada'){toast('Feche a proposta primeiro','O contrato é liberado depois que o cliente fecha a proposta.','info');return null;}
+
     let contract=(state.contracts||[]).find(c=>c.sourceMaintenanceProposalId===p.id);
+
+    // Sempre confirma/sincroniza a condição de pagamento antes de gerar o contrato.
+    // Isso evita reutilizar um contrato antigo com a forma de pagamento desatualizada.
+    const currentPayment=String(p.paymentTerms||contract?.paymentMethod||'').trim();
+    const informedPayment=prompt('Forma de pagamento que deve constar no contrato:',currentPayment||'A combinar');
+    if(informedPayment===null)return null;
+    const paymentMethod=String(informedPayment||'').trim()||'A combinar';
+    p.paymentTerms=paymentMethod;
+
+    const freshContract=maintenanceContractFromProposal(p);
+    freshContract.paymentMethod=paymentMethod;
+
     if(!contract){
-      contract=maintenanceContractFromProposal(p);
+      contract=freshContract;
       state.contracts=Array.isArray(state.contracts)?state.contracts:[];
       state.contracts.unshift(contract);
-      p.contractId=contract.id;p.contractNumber=contract.number;p.updatedAt=new Date().toISOString();persist();
-      if(window.FirebaseCRM?.syncReady){
-        try{await window.FirebaseCRM.saveRecord('contracts',firestoreSafeRecord(contract));await saveMaintenanceProposalCloud(p,{quiet:true});toast('Contrato gerado','Contrato salvo no Firestore e vinculado à proposta.','success');}
-        catch(error){console.error(error);toast('Contrato criado localmente',error.message||'Não foi possível salvar o contrato no Firestore.','error');}
+      p.contractId=contract.id;
+      p.contractNumber=contract.number;
+    }else{
+      const preserved={
+        id:contract.id,
+        createdAt:contract.createdAt||freshContract.createdAt,
+        signedAt:contract.signedAt||'',
+        status:contract.status||freshContract.status
+      };
+      Object.assign(contract,freshContract,preserved,{paymentMethod,updatedAt:new Date().toISOString()});
+      p.contractId=contract.id;
+      p.contractNumber=contract.number;
+    }
+
+    p.updatedAt=new Date().toISOString();
+    persist();
+
+    if(window.FirebaseCRM?.syncReady){
+      try{
+        await window.FirebaseCRM.saveRecord('contracts',firestoreSafeRecord(contract));
+        await saveMaintenanceProposalCloud(p,{quiet:true});
+        toast('Contrato atualizado','Forma de pagamento sincronizada e contrato salvo no Firestore.','success');
+      }catch(error){
+        console.error(error);
+        toast('Contrato atualizado localmente',error.message||'Não foi possível salvar o contrato no Firestore.','error');
       }
     }
+
     if(open)printMaintenanceContract(contract);
     return contract;
   }
@@ -8500,10 +8535,28 @@ O registro será removido do CRM. O arquivo original continuará protegido no Go
     const form=document.getElementById('entityForm');
     form.innerHTML=schema.fields.map(([key,label,type,required,options])=>{
       const value=data[key]??'';
+      if(collection==='contracts'&&key==='proposalId'){
+        const proposalOptions=companyRows('proposals').filter(isSolarProposalRecord).map(p=>`<option value="${attr(p.id)}" ${String(value)===String(p.id)?'selected':''}>${escapeHtml(`${p.number||p.id} · ${p.client?.name||'Cliente'}`)}</option>`).join('');
+        return `<label class="field" data-field-name="${key}"><span>Proposta vinculada</span><select name="${key}"><option value="">Sem proposta vinculada</option>${proposalOptions}</select></label>`;
+      }
       if(type==='select')return `<label class="field" data-field-name="${key}"><span>${escapeHtml(label)}${required?' *':''}</span><select name="${key}" ${required?'required':''}><option value="">Selecione...</option>${options.map(opt=>`<option value="${attr(opt)}" ${String(value)===String(opt)?'selected':''}>${escapeHtml(opt)}</option>`).join('')}</select></label>`;
       if(type==='textarea')return `<label class="field full" data-field-name="${key}"><span>${escapeHtml(label)}</span><textarea name="${key}" ${required?'required':''}>${escapeHtml(value)}</textarea></label>`;
       return `<label class="field" data-field-name="${key}"><span>${escapeHtml(label)}${required?' *':''}</span><input name="${key}" type="${type}" value="${attr(value)}" ${required?'required':''} ${type==='number'?'step="any"':''}></label>`;
     }).join('');
+    if(collection==='contracts'){
+      const proposalSelect=form.elements.proposalId;
+      const fillContractFromProposal=()=>{
+        const proposal=companyRows('proposals').find(p=>p.id===proposalSelect?.value);
+        if(!proposal)return;
+        const clientName=form.elements.clientName;
+        const valueField=form.elements.value;
+        const paymentField=form.elements.paymentMethod;
+        if(clientName)clientName.value=proposal.client?.name||'';
+        if(valueField)valueField.value=proposal.commercial?.price??'';
+        if(paymentField)paymentField.value=proposal.commercial?.paymentMethod||'';
+      };
+      proposalSelect?.addEventListener('change',fillContractFromProposal);
+    }
     if(collection==='equipmentCatalog'){
       const moduleFields=['efficiency','width','height','weight','productWarranty','performanceWarranty'];
       const inverterFields=['phases','mppt','warranty','overload'];
@@ -8927,23 +8980,14 @@ O registro será removido do CRM. O arquivo original continuará protegido no Go
 
   function contractSolarProposalForContract(contract,client={}){
     const rows=companyRows('proposals').filter(isSolarProposalRecord);
+    // Se o contrato possui proposta vinculada, usa SOMENTE essa proposta.
+    // Não pode cair para a última proposta do cliente, pois isso mistura contratos diferentes.
     if(contract?.proposalId){
-      const linked=rows.find(p=>p.id===contract.proposalId);
-      if(linked)return linked;
+      return rows.find(p=>p.id===contract.proposalId)||{};
     }
-    const contractName=String(contract?.clientName||client?.name||'').trim().toLowerCase();
-    const clientDocument=String(client?.document||'').replace(/\D/g,'');
-    const clientEmail=String(client?.email||'').trim().toLowerCase();
-    const clientPhone=normalizePhone(client?.phone||'');
-    const candidates=rows.filter(p=>{
-      const pClient=p.client||{};
-      if(contract?.clientId&&p.clientId===contract.clientId)return true;
-      if(clientDocument&&String(pClient.document||'').replace(/\D/g,'')===clientDocument)return true;
-      if(clientEmail&&String(pClient.email||'').trim().toLowerCase()===clientEmail)return true;
-      if(clientPhone&&normalizePhone(pClient.phone||'')===clientPhone)return true;
-      return Boolean(contractName&&String(pClient.name||'').trim().toLowerCase()===contractName);
-    });
-    return candidates.sort((a,b)=>String(b.updatedAt||b.createdAt||'').localeCompare(String(a.updatedAt||a.createdAt||'')))[0]||{};
+    // Sem proposalId, não adivinha a proposta pelo nome/documento/telefone.
+    // O contrato deve usar os dados digitados nele próprio até que uma proposta seja vinculada explicitamente.
+    return {};
   }
 
   function contractRelatedData(contract){
@@ -8965,16 +9009,18 @@ O registro será removido do CRM. O arquivo original continuará protegido no Go
       return 0;
     };
     const proposalPrice=Number(proposal.commercial?.price);
+    const contractValue=Number(contract.value);
     return {
-      clientName:pClient.name||contract.clientName||client.name||'Cliente',
-      documentNo:pClient.document||client.document||work.clientDocument||'',
-      city:pClient.city||client.city||work.city||'',
-      address:pClient.address||client.address||work.address||'',
-      consumerUnit:pClient.consumerUnit||client.consumerUnit||'',
-      distributor:pClient.distributor||homologation.distributor||client.distributor||'',
-      systemPower:firstPositiveNumber(calc?.actualPower,proposal.actualPower,proposal.technical?.systemPower,work.systemPower),
-      investment:Number.isFinite(proposalPrice)&&proposal.commercial?.price!==''?proposalPrice:Number(contract.value||0),
-      paymentMethod:proposal.commercial?.paymentMethod||contract.paymentMethod||'Conforme proposta comercial aprovada'
+      // Dados digitados na janela do contrato têm prioridade sobre qualquer dado herdado.
+      clientName:contract.clientName||pClient.name||client.name||'Cliente',
+      documentNo:contract.clientDocument||contract.document||pClient.document||client.document||work.clientDocument||'',
+      city:contract.city||pClient.city||client.city||work.city||'',
+      address:contract.address||contract.clientAddress||pClient.address||client.address||work.address||'',
+      consumerUnit:contract.consumerUnit||pClient.consumerUnit||client.consumerUnit||'',
+      distributor:contract.distributor||pClient.distributor||homologation.distributor||client.distributor||'',
+      systemPower:firstPositiveNumber(contract.systemPower,calc?.actualPower,proposal.actualPower,proposal.technical?.systemPower,work.systemPower),
+      investment:Number.isFinite(contractValue)&&contract.value!==''?contractValue:(Number.isFinite(proposalPrice)&&proposal.commercial?.price!==''?proposalPrice:0),
+      paymentMethod:String(contract.paymentMethod||'').trim()||proposal.commercial?.paymentMethod||'Conforme proposta comercial aprovada'
     };
   }
 
@@ -11829,7 +11875,7 @@ ${company.tradeName||company.name}`:''}`;
     if(lead){lead.stage='Fechado';lead.score=100;lead.proposalId=proposal.id;lead.clientId=client.id;lead.closedAt=lead.closedAt||new Date().toISOString();lead.updatedAt=new Date().toISOString();syncRecordToFirebase('leads',lead);}
     const calc=calculateProposal(proposal);const now=new Date().toISOString();
     let contract=companyRows('contracts').find(row=>row.proposalId===proposal.id);
-    if(!contract){contract={id:newId('contract'),companyId:state.currentCompanyId,proposalId:proposal.id,leadId:lead?.id||'',clientId:client.id,clientName:proposal.client.name,value:Number(proposal.commercial.price||0),signedAt:todayISO(),status:'Assinado',paymentMethod:proposal.commercial.paymentMethod||'',notes:`Criado automaticamente após o aceite da proposta ${proposal.number}.`,createdAt:todayISO(),updatedAt:now};state.contracts.unshift(contract);}else Object.assign(contract,{leadId:contract.leadId||lead?.id||'',clientId:contract.clientId||client.id,status:'Assinado',signedAt:contract.signedAt||todayISO(),updatedAt:now});
+    if(!contract){contract={id:newId('contract'),companyId:state.currentCompanyId,proposalId:proposal.id,leadId:lead?.id||'',clientId:client.id,clientName:proposal.client.name,value:Number(proposal.commercial.price||0),signedAt:todayISO(),status:'Assinado',paymentMethod:proposal.commercial.paymentMethod||'',notes:`Criado automaticamente após o aceite da proposta ${proposal.number}.`,createdAt:todayISO(),updatedAt:now};state.contracts.unshift(contract);}else Object.assign(contract,{proposalId:proposal.id,leadId:lead?.id||'',clientId:client.id,clientName:proposal.client?.name||contract.clientName||'',value:Number(proposal.commercial?.price||0),paymentMethod:proposal.commercial?.paymentMethod||'',status:'Assinado',signedAt:contract.signedAt||todayISO(),updatedAt:now});
     let work=companyRows('works').find(row=>row.proposalId===proposal.id);
     if(!work){work={id:newId('work'),companyId:state.currentCompanyId,proposalId:proposal.id,leadId:lead?.id||'',clientId:client.id,clientName:proposal.client.name,clientDocument:proposal.client.document||client.document||'',city:proposal.client.city,systemPower:Number(calc.actualPower.toFixed(2)),team:'A definir',startDate:'',deadline:addDaysISO(45),projectStage:'Projeto',progress:10,status:'Planejamento',stageHistory:[{stage:'Projeto',previous:'Venda',at:now,user:state.currentUser.name}],notes:`Obra criada automaticamente a partir da proposta ${proposal.number}.`,createdAt:todayISO(),updatedAt:now};state.works.unshift(work);}else Object.assign(work,{leadId:work.leadId||lead?.id||'',clientId:work.clientId||client.id,clientDocument:work.clientDocument||proposal.client.document||client.document||'',projectStage:work.projectStage||'Projeto',progress:Number(work.progress||10),status:work.status||'Planejamento',updatedAt:now});
     ensureProjectStructure(work);
