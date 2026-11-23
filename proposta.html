@@ -1,437 +1,105 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#071421" />
-  <title>Proposta Solar — Aceite e contrato digital</title>
-  <style>
-    :root{--bg:#071421;--panel:#fff;--text:#10273d;--muted:#65768a;--primary:#ffb703;--green:#168a56;--blue:#25a5bd;--line:#d9e4ef;--red:#c43d3d;--shadow:0 26px 80px rgba(0,0,0,.22);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(circle at 18% 0%,rgba(255,183,3,.18),transparent 30%),linear-gradient(135deg,#071421,#102b46 58%,#071421);color:#fff}a{color:inherit}button,input{font:inherit}.hidden{display:none!important}.shell{max-width:1180px;margin:auto;padding:32px 18px 44px}.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:stretch;margin-bottom:22px}.card{background:rgba(255,255,255,.98);color:var(--text);border-radius:28px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.35);overflow:hidden}.intro{padding:34px;position:relative}.intro.dark{background:linear-gradient(135deg,rgba(16,43,70,.94),rgba(16,43,70,.78)),repeating-linear-gradient(60deg,rgba(90,169,255,.18) 0 3px,transparent 3px 34px);color:#fff}.kicker{display:inline-flex;height:30px;align-items:center;padding:0 14px;border-radius:999px;background:#fff4d3;color:#8a6500;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}.intro h1{font-size:52px;line-height:.96;letter-spacing:-.065em;margin:20px 0 12px}.intro p{color:#dceaf7;font-size:18px;line-height:1.5;margin:0;max-width:640px}.summary{padding:28px;display:grid;gap:14px}.logo{max-width:260px;max-height:92px;object-fit:contain;margin-bottom:18px}.metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.metric{border:1px solid var(--line);border-radius:18px;background:#f7fafd;padding:16px}.metric span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;font-weight:900;letter-spacing:.04em}.metric strong{display:block;font-size:22px;margin-top:6px;line-height:1.1}.proposal{padding:22px}.proposal-head{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:16px}.proposal-head h2{margin:0;font-size:28px;color:var(--text);letter-spacing:-.04em}.btn{border:0;border-radius:16px;min-height:52px;padding:0 22px;font-weight:900;font-size:15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn:disabled{opacity:.55;cursor:not-allowed}.btn-primary{background:linear-gradient(135deg,var(--primary),#ffd166);color:#10273d}.btn-secondary{background:#102b46;color:#fff}.btn-success{background:#168a56;color:#fff}.btn-ghost{background:#f2f7fc;color:#10273d;border:1px solid var(--line)}.btn-danger{background:#fff1f1;color:#a42929;border:1px solid #f2c5c5}.online-proposal{display:grid;gap:16px}.band{border-radius:24px;background:#102b46;color:#fff;padding:28px;position:relative;overflow:hidden}.band:after{content:"";position:absolute;right:-30px;top:-20px;width:300px;height:180px;background:repeating-linear-gradient(60deg,rgba(90,169,255,.24) 0 3px,transparent 3px 34px);transform:rotate(-5deg)}.band h3{margin:0 0 10px;font-size:34px;letter-spacing:-.05em;position:relative;z-index:1}.band p{margin:0;color:#d8e6f4;font-size:17px;line-height:1.45;position:relative;z-index:1}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.mini{border:1px solid var(--line);border-radius:22px;background:#fff;padding:18px}.mini strong{display:block;font-size:28px;line-height:1.05;margin-top:8px;color:var(--text)}.mini span{color:var(--muted);font-weight:900;text-transform:uppercase;font-size:11px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.box{border:1px solid var(--line);border-radius:22px;background:#fff;padding:20px}.box h3{margin:0 0 14px;font-size:22px}.table{width:100%;border-collapse:collapse}.table td,.table th{border-bottom:1px solid var(--line);padding:11px 0;text-align:left;color:#10273d;vertical-align:top}.table th{color:#65768a;text-transform:uppercase;font-size:11px;width:42%}.notice{padding:14px 16px;border-radius:18px;background:#fff4d3;color:#705200;font-weight:800;line-height:1.45}.accept{padding:28px;margin-top:22px}.accept h2,.sign-panel h2{margin:0 0 8px;font-size:30px;color:var(--text);letter-spacing:-.04em}.accept p,.sign-panel>p{margin:0 0 22px;color:var(--muted);line-height:1.5}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}label span,.field-label{display:block;margin-bottom:7px;color:#42576d;font-size:12px;font-weight:900;text-transform:uppercase}input[type=text],input:not([type]){width:100%;height:48px;border:1px solid var(--line);border-radius:14px;padding:0 14px;color:var(--text);background:#fff}.check{display:flex;align-items:flex-start;gap:10px;margin:16px 0;color:#40566d;line-height:1.4}.check input{width:20px;height:20px;margin-top:2px;flex:0 0 auto}.actions{display:flex;gap:10px;flex-wrap:wrap}.status{margin-top:14px;color:#52677d;font-size:14px;line-height:1.5}.ok{color:var(--green);font-weight:900}.err{color:var(--red);font-weight:900}.warn{color:#8a6500;font-weight:800}.empty{min-height:200px;display:grid;place-items:center;text-align:center;background:#f2f7fc;border:1px dashed #bed0e2;border-radius:20px;color:#52677d;padding:24px}.pdf-frame{width:100%;height:70vh;border:0;border-radius:20px;background:#eef4fa}
-
-    .contract-flow{max-width:1180px;margin:0 auto;padding:22px 18px 50px}.contract-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}.contract-top .step{display:inline-flex;padding:8px 12px;border-radius:999px;background:#dff5e9;color:#0b7546;font-size:12px;font-weight:900}.contract-top h1{margin:10px 0 0;font-size:34px;letter-spacing:-.045em}.contract-top p{color:#d8e6f4;margin:8px 0 0}.contract-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(340px,.6fr);gap:18px;align-items:start}.contract-card{background:#e9f0f6;border-radius:26px;padding:14px;box-shadow:var(--shadow)}.contract-scroll{max-height:78vh;overflow:auto;border-radius:18px}.contract-paper{background:#fff;color:#15283a;border-radius:16px;padding:42px 46px;min-height:900px;box-shadow:0 10px 30px rgba(16,39,61,.1)}.contract-paper header{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;border-bottom:2px solid #d59a12;padding-bottom:16px;margin-bottom:24px}.contract-paper header strong{font-size:18px;color:#d59a12}.contract-paper header span{display:block;color:#607086;font-size:11px;margin-top:4px}.contract-paper h2{text-align:center;text-transform:uppercase;font-size:18px;margin:24px 0 18px}.contract-paper h3{font-size:14px;margin:22px 0 8px;color:#d59a12}.contract-paper p{font-size:12px;line-height:1.7;text-align:justify;color:#33495e;margin:0 0 12px}.contract-data{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.contract-data div{border:1px solid #dce5ee;border-radius:12px;padding:12px}.contract-data span{display:block;color:#607086;font-size:9px;text-transform:uppercase;font-weight:900}.contract-data strong{display:block;margin-top:5px;font-size:12px}.contract-summary{width:100%;border-collapse:collapse;margin:16px 0}.contract-summary th,.contract-summary td{border:1px solid #d5e0e9;padding:9px;font-size:11px;text-align:left}.contract-summary th{background:#d59a12;color:#fff;text-transform:uppercase}.contract-sign-block{margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:34px}.contract-sign-line{text-align:center;border-top:1px solid #263c50;padding-top:8px;font-size:11px}.evidence-print{margin-top:24px;padding:14px;border:1px solid #cfe0d6;border-radius:14px;background:#f3fbf6;display:grid;grid-template-columns:100px 1fr;gap:14px;align-items:center}.evidence-print img{width:100px;height:100px;object-fit:cover;border-radius:10px}.evidence-print .sig{width:220px;height:70px;object-fit:contain;border-radius:0;background:#fff}.evidence-print p{text-align:left;font-size:10px;margin:3px 0}.sign-panel{position:sticky;top:16px;background:#fff;color:var(--text);border-radius:26px;padding:22px;box-shadow:var(--shadow)}.signature-box{height:180px;border:2px dashed #b9cadd;border-radius:16px;overflow:hidden;background:#fff;touch-action:none}.signature-box canvas{display:block;width:100%;height:100%;touch-action:none}.camera-card{margin-top:18px;border:1px solid var(--line);border-radius:18px;padding:14px;background:#f7fafd}.camera-frame{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#0d1b28;display:grid;place-items:center}.camera-frame video,.camera-frame img{width:100%;height:100%;object-fit:cover}.camera-frame video{transform:scaleX(-1)}.camera-placeholder{color:#b7c6d6;text-align:center;padding:20px;font-size:13px;line-height:1.5}.camera-badge{position:absolute;left:10px;top:10px;padding:6px 9px;border-radius:999px;background:rgba(7,20,33,.78);color:#fff;font-size:10px;font-weight:900}.camera-note{margin:10px 0 0;color:#607086;font-size:11px;line-height:1.45}.sign-status{margin:12px 0 0;min-height:20px;font-size:13px}.success-card{padding:26px;border-radius:22px;background:#effbf4;border:1px solid #bfe7cf;color:#155f3d;text-align:center}.success-card strong{display:block;font-size:25px;margin-bottom:8px}.security-list{display:grid;gap:7px;margin:14px 0 0}.security-item{display:flex;gap:9px;align-items:flex-start;color:#52677d;font-size:11px;line-height:1.4}.security-item b{color:#168a56}
-
-    @media(max-width:900px){.shell{padding:14px 10px 28px}.hero,.two,.contract-layout{grid-template-columns:1fr}.form-grid,.metric-grid,.cards{grid-template-columns:1fr}.intro h1{font-size:38px}.accept,.intro,.summary,.proposal{padding:22px}.card{border-radius:24px}.btn{width:100%}.proposal-head{display:grid}.band h3{font-size:28px}.contract-flow{padding:14px 10px 34px}.contract-top{display:block}.contract-paper{padding:28px 20px}.contract-data,.contract-sign-block{grid-template-columns:1fr}.sign-panel{position:static}.contract-scroll{max-height:none}}
-
-    .contract-paper{padding:0;background:transparent;box-shadow:none;border-radius:0;min-height:0}
-    .contract-document-pages{display:flex;flex-direction:column;gap:0}
-    .contract-document-pages .cw-page{position:relative;width:100%;min-height:0;height:auto;background:#fff;padding:96px 50px 6px;margin:0;box-shadow:none;overflow:visible}.contract-document-pages .cw-page:not(.cover) .cw-foot{display:none}
-    .contract-document-pages .cw-page:before{content:"";position:absolute;right:-260px;top:-280px;width:620px;height:620px;border-radius:999px;background:linear-gradient(135deg,rgba(255,194,71,.12),rgba(255,194,71,.12))}
-    .contract-document-pages .cw-page.cover{padding:130px 75px 28px;display:flex;flex-direction:column;justify-content:center;text-align:center}
-    .contract-document-pages .cw-head{position:absolute;left:50px;right:50px;top:36px;height:58px;display:grid;grid-template-columns:170px 1fr 80px;gap:25px;align-items:center}
-    .contract-document-pages .cw-brand img{max-width:170px;max-height:56px;object-fit:contain}.contract-document-pages .cw-brand strong{font-size:18px;color:#102033}
-    .contract-document-pages .cw-contact{text-align:center;color:#d59a12;font-size:9px;line-height:1.35}.contract-document-pages .cw-contact span{display:block}
-    .contract-document-pages .cw-mark{justify-self:end;border:2px solid #ffc247;color:#9a6a00;font-weight:900;border-radius:8px;padding:5px 9px;font-size:16px}
-    .contract-document-pages .cw-foot{position:absolute;left:50px;right:50px;bottom:26px;display:flex;justify-content:space-between;align-items:center;color:#607086;font-size:9px}.contract-document-pages .cw-foot strong{font-size:15px;color:#0d2438}
-    .contract-document-pages .cw-cover-logo img{max-width:440px;max-height:145px;object-fit:contain;margin:auto}.contract-document-pages .cw-cover-logo div{font-size:44px;font-weight:900;color:#102033}
-    .contract-document-pages .cw-cover-title span{display:inline-block;margin-top:65px;padding:7px 13px;border-radius:999px;border:1px solid rgba(255,194,71,.8);background:#fff6db;color:#956400;text-transform:uppercase;font-size:10px;font-weight:900;letter-spacing:.08em}
-    .contract-document-pages .cw-cover-title h1{font-size:28px;line-height:1.18;margin:36px auto 30px;max-width:600px;text-transform:uppercase}.contract-document-pages .cw-between{display:grid;gap:14px;justify-items:center;margin-top:14px}.contract-document-pages .cw-between p,.contract-document-pages .cw-between small{margin:0;text-transform:uppercase;color:#5f6f82;font-size:11px}.contract-document-pages .cw-between strong{font-size:20px;text-transform:uppercase}.contract-document-pages .cw-between em{font-style:normal;font-weight:900;color:#9a6a00}
-    .contract-document-pages .cw-cover-info{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:65px;text-align:left}.contract-document-pages .cw-cover-info div{border:1px solid #dce5ee;border-radius:14px;padding:13px;background:#fbfdff}.contract-document-pages .cw-cover-info span,.contract-document-pages .cw-data span{display:block;text-transform:uppercase;color:#607086;font-size:8px;font-weight:900;letter-spacing:.08em}.contract-document-pages .cw-cover-info strong,.contract-document-pages .cw-data strong{display:block;margin-top:3px;font-size:13px;color:#0d2438}
-    .contract-document-pages .cw-page h2{position:relative;margin:0 0 32px;text-align:center;text-transform:uppercase;font-size:15px}.contract-document-pages .cw-page h3{position:relative;margin:0 0 22px;text-align:center;text-transform:uppercase;font-size:13px}.contract-document-pages .cw-strip{background:#d59a12;color:#fff;padding:7px;margin-top:25px!important;margin-bottom:0!important}.contract-document-pages .cw-text{position:relative;font-size:11px;line-height:1.55;color:#25384c;text-align:justify}.contract-document-pages .cw-parties{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:30px 0}.contract-document-pages .cw-data{border-bottom:1px solid #dfe7ef;padding:7px 0}.contract-document-pages .cw-table{position:relative;width:100%;border-collapse:collapse;margin:15px 0 28px;font-size:10px}.contract-document-pages .cw-table th{background:#ffc247;color:#102033;padding:7px;text-transform:uppercase;border:1px solid #d59a12}.contract-document-pages .cw-table td{border:1px solid #b9c5d1;padding:7px;vertical-align:top}.contract-document-pages .cw-table tr:nth-child(even) td{background:#fff8e9}.contract-document-pages .cw-clause{position:relative;margin:0 0 18px;font-size:10.4px;line-height:1.48;text-align:justify}.contract-document-pages .cw-clause strong{font-weight:900}.contract-document-pages .cw-clause p{display:inline;margin:0;color:#273a4f}.contract-document-pages .cw-sign-city{position:relative;display:flex;justify-content:space-between;margin:65px 90px 45px;font-size:12px}.contract-document-pages .cw-signatures{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:55px 80px;margin:0 65px}.contract-document-pages .cw-signatures div{text-align:center;font-size:11px;min-height:76px}.contract-document-pages .cw-signatures i{display:block;border-top:1.5px solid #0d2438;margin-bottom:14px}.contract-document-pages .cw-signatures strong{display:block}.contract-document-pages .cw-signatures span{display:block;margin-top:8px;font-weight:800}.contract-document-pages .cw-signature-image{height:55px;max-width:220px;object-fit:contain;margin:0 auto -1px}.contract-document-pages .cw-evidence{display:grid;grid-template-columns:115px 1fr;gap:15px;align-items:center;margin:20px 0 0;padding:12px;border:1px solid #cfe0d6;border-radius:12px;background:#f3fbf6}.contract-document-pages .cw-evidence>img{width:115px;height:115px;object-fit:cover;border-radius:10px}.contract-document-pages .cw-evidence p{font-size:9px;text-align:left;margin:3px 0}
-    @media(max-width:700px){.contract-document-pages .cw-page{min-height:0;padding:80px 24px 6px}.contract-document-pages .cw-page.cover{padding:90px 24px 50px}.contract-document-pages .cw-head{left:24px;right:24px;top:22px;grid-template-columns:100px 1fr 45px;gap:8px}.contract-document-pages .cw-contact{font-size:7px}.contract-document-pages .cw-cover-info,.contract-document-pages .cw-parties{grid-template-columns:1fr}.contract-document-pages .cw-cover-title h1{font-size:22px}.contract-document-pages .cw-signatures{grid-template-columns:1fr;margin:0 20px;gap:30px}.contract-document-pages .cw-sign-city{margin:40px 20px 30px}.contract-document-pages .cw-foot{left:24px;right:24px}}
-
-    @media print{body{background:#fff!important}body.print-proposal .contract-flow{display:none!important}body.print-proposal .shell{display:block!important;max-width:none;padding:0}body.print-proposal .hero,body.print-proposal .accept,body.print-proposal .actions,body.print-proposal .status{display:none!important}body.print-proposal .card{box-shadow:none;border:0;border-radius:0}body.print-proposal .proposal{padding:0}body.print-proposal .online-proposal{gap:10px}body.print-proposal .band{background:#102b46!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body.print-proposal .cards{grid-template-columns:repeat(3,1fr)}body.print-proposal .two{grid-template-columns:1fr 1fr}body.print-contract .shell,body.print-contract .contract-top,body.print-contract .sign-panel{display:none!important}body.print-contract .contract-flow{display:block!important;padding:0;max-width:none}body.print-contract .contract-layout{display:block}body.print-contract .contract-card{padding:0;box-shadow:none;background:#fff}body.print-contract .contract-scroll{max-height:none;overflow:visible}body.print-contract .contract-paper{box-shadow:none;border-radius:0;min-height:auto;padding:0}body.print-contract .contract-document-pages{gap:0}body.print-contract .contract-document-pages .cw-page{width:210mm;min-height:297mm;height:297mm;margin:0;padding:26mm 13mm 15mm;box-shadow:none;page-break-after:always}body.print-contract .contract-document-pages .cw-page.cover{padding:35mm 20mm 18mm}body.print-contract .contract-document-pages .cw-page:not(.cover) .cw-foot{display:flex}body.print-contract .contract-document-pages .cw-page:last-child{page-break-after:auto}body.print-contract .contract-paper p{font-size:10pt}.evidence-print{break-inside:avoid}}
-  
-/* AJUSTE FINAL — contrato público contínuo, sem cortes de texto */
-.contract-scroll{max-height:none!important;overflow:visible!important;border-radius:0!important}
-.contract-paper{min-height:0!important;overflow:visible!important;padding:0!important;box-shadow:none!important;border-radius:0!important}
-.contract-document-pages{display:block!important;gap:0!important;overflow:visible!important}
-.contract-document-pages .cw-page{
-  width:100%!important;
-  height:auto!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:24px 50px 0!important;
-  overflow:visible!important;
-  box-shadow:none!important;
-  page-break-after:auto!important;
-  break-after:auto!important;
-  page-break-inside:auto!important;
-  break-inside:auto!important;
-}
-.contract-document-pages .cw-page.cover{height:auto!important;min-height:0!important;padding:48px 75px 32px!important;display:block!important}
-.contract-document-pages .cw-page:not(.cover) .cw-head,
-.contract-document-pages .cw-head{
-  position:relative!important;
-  left:auto!important;
-  right:auto!important;
-  top:auto!important;
-  height:auto!important;
-  margin:0 0 28px!important;
-}
-.contract-document-pages .cw-foot{display:none!important}
-.contract-document-pages .cw-page:before{pointer-events:none;z-index:0}
-.contract-document-pages .cw-page>*{position:relative;z-index:1}
-.contract-document-pages .cw-page h2,
-.contract-document-pages .cw-page h3{break-after:avoid;page-break-after:avoid}
-.contract-document-pages .cw-table{break-inside:auto;page-break-inside:auto}
-.contract-document-pages .cw-table tr,
-.contract-document-pages .cw-signatures>div,
-.evidence-print{break-inside:avoid;page-break-inside:avoid}
-.contract-document-pages .cw-clause,
-.contract-document-pages .cw-text{orphans:3;widows:3}
-
-@media print{
-  @page{size:A4;margin:12mm 13mm}
-  body.print-contract,body.print-contract *{overflow:visible!important}
-  body.print-contract .contract-scroll{max-height:none!important;overflow:visible!important}
-  body.print-contract .contract-paper{min-height:0!important;padding:0!important;overflow:visible!important}
-  body.print-contract .contract-document-pages{display:block!important;gap:0!important}
-  body.print-contract .contract-document-pages .cw-page,
-  body.print-contract .contract-document-pages .cw-page.cover{
-    width:auto!important;
-    height:auto!important;
-    min-height:0!important;
-    margin:0!important;
-    padding:0 0 6mm!important;
-    overflow:visible!important;
-    box-shadow:none!important;
-    page-break-after:auto!important;
-    break-after:auto!important;
-    page-break-inside:auto!important;
-    break-inside:auto!important;
-  }
-  body.print-contract .contract-document-pages .cw-page.cover{padding-bottom:10mm!important}
-  body.print-contract .contract-document-pages .cw-page:not(.cover) .cw-head,
-  body.print-contract .contract-document-pages .cw-head{
-    position:relative!important;
-    left:auto!important;
-    right:auto!important;
-    top:auto!important;
-    height:auto!important;
-    margin:0 0 7mm!important;
-  }
-  body.print-contract .contract-document-pages .cw-foot{display:none!important}
-  body.print-contract .contract-document-pages .cw-page h2,
-  body.print-contract .contract-document-pages .cw-page h3{break-after:avoid!important;page-break-after:avoid!important}
-  body.print-contract .contract-document-pages .cw-table{break-inside:auto!important;page-break-inside:auto!important}
-  body.print-contract .contract-document-pages .cw-table tr,
-  body.print-contract .contract-document-pages .cw-signatures>div,
-  body.print-contract .evidence-print{break-inside:avoid!important;page-break-inside:avoid!important}
-  body.print-contract .contract-document-pages .cw-clause,
-  body.print-contract .contract-document-pages .cw-text{orphans:3;widows:3}
-}
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e2942"><title>Proposta e assinatura digital | Soolarwin</title>
+<style>
+:root{color-scheme:light;--navy:#0d2944;--deep:#061a2d;--yellow:#ffba08;--line:#dbe3ec;--ink:#203449;--muted:#697a8d;--green:#16865e;--danger:#b73535}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.52 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(160deg,#153755,#081b2e 44%,#061624);color:var(--ink);min-height:100vh}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.58;cursor:wait}a{text-decoration:none;color:inherit}
+main{width:min(100% - 28px,740px);margin:34px auto 70px}.brand{color:#fff;display:flex;align-items:center;gap:12px;margin:0 6px 24px}.brand .symbol{background:#ffc223;color:#082139;width:48px;height:48px;display:grid;place-items:center;border-radius:14px;font-size:25px;font-weight:900}.brand strong{font-size:21px}.brand span{display:block;font-size:11px;color:#c7d6e4}
+.card{background:#fff;border-radius:26px;padding:clamp(20px,5vw,42px);box-shadow:0 18px 54px #020d1966;margin-bottom:18px}h1{font-size:clamp(25px,5vw,35px);line-height:1.15;letter-spacing:-.04em;color:var(--deep);margin:0 0 14px}h2{font-size:23px;letter-spacing:-.03em;color:var(--navy);margin:0 0 10px}h3{font-size:18px;color:var(--navy);margin:0 0 8px}.lead{font-size:16px;color:var(--muted);margin:0 0 22px}.notice{font-size:13px;background:#f2f6fa;padding:12px 14px;border-radius:12px;border:1px solid var(--line);color:#55687b}
+.steps{display:flex;align-items:center;gap:7px;margin:0 0 16px;color:#c5d6e3;font-size:12px;flex-wrap:wrap}.steps b{background:#ffffff20;border:1px solid #ffffff38;border-radius:40px;padding:7px 10px;font-weight:700}.steps b.active{background:var(--yellow);color:#172638;border-color:var(--yellow)}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.summary>div{background:#f5f8fb;border-radius:12px;padding:13px;min-width:0}.summary span{display:block;font-size:11px;color:#708094;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.summary strong{display:block;font-size:15px;color:#1d3249;overflow-wrap:anywhere;margin-top:3px}.field{display:block;margin:17px 0}.field>span{display:block;text-transform:uppercase;letter-spacing:.04em;font-weight:800;font-size:12px;color:#43586a;margin-bottom:7px}.field input{width:100%;height:53px;border:1px solid #cad6e2;border-radius:12px;padding:0 15px;background:white;color:#23394c;font-size:17px}.field input:focus{outline:3px solid #ffcd5c70;border-color:#ffba08}
+.check{display:flex;align-items:flex-start;gap:12px;margin:22px 0;color:#465a6d}.check input{accent-color:#087bea;flex:0 0 22px;width:22px;height:22px;margin:3px 0 0}.btn{width:100%;min-height:54px;border:0;border-radius:15px;padding:12px 15px;font-weight:850;display:flex;justify-content:center;align-items:center;gap:8px;text-align:center;font-size:15px;margin-top:12px}.primary{background:linear-gradient(105deg,#ffb500,#ffd166);color:#10263d}.secondary{background:#102c47;color:#fff}.outline{background:#fff;color:#173e61;border:1.5px solid #bfcfe0}.ghost{background:#eef4fa;color:#113452}.btn:hover:not(:disabled){filter:brightness(.98)}.error{color:#a32d2d!important;background:#fff3f3;border:1px solid #f2c3c3;padding:12px;border-radius:12px;font-weight:650}.success{background:#e9f8f0;border:1px solid #bee9d0;color:#146c48;padding:16px;border-radius:14px}.hidden{display:none!important}
+.viewer{overflow:auto;border:1px solid #c8d5e2;border-radius:14px;background:#e9eff5;margin:15px 0 20px;max-width:100%;height:min(68vh,650px)}.viewer iframe{width:850px;height:100%;border:0;background:white}.viewer-note{font-size:12px;color:#66798a;margin-top:-10px}
+.photo-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}.photo-slot{background:#f5f8fb;border:1.5px dashed #bdccda;border-radius:14px;min-height:130px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}.photo-slot img{display:none;width:100%;max-height:120px;object-fit:cover;border-radius:9px}.photo-slot.done img{display:block}.photo-slot.done{border-color:#64b68e;background:#f0fbf6}.photo-slot span{font-size:12px;font-weight:750;color:#36576d}.photo-slot button{background:#123451;border:0;border-radius:8px;color:white;padding:7px 9px;font-size:11px;font-weight:700}
+.camera{border:1px solid #bad0e2;border-radius:15px;padding:13px;background:#eff6fb;margin:16px 0}.camera video{width:100%;max-height:365px;object-fit:contain;border-radius:11px;background:#07111f;display:block;transform:none}.camera-actions{display:flex;gap:10px;flex-wrap:wrap}.camera-actions .btn{flex:1;min-width:130px;margin-top:10px}
+.signature{border:1.5px dashed #9ab2c7;border-radius:14px;overflow:hidden;background:#fff;margin-top:12px;touch-action:none}.signature canvas{display:block;width:100%;height:200px;touch-action:none;cursor:crosshair}.signature-help{font-size:12px;color:#76879a;margin:7px 0 0}.muted{color:#6d7c8b;font-size:13px}.privacy{color:#64768a;font-size:12px;line-height:1.6}.footer{color:#c2d1dc;text-align:center;font-size:11px;padding:8px}
+@media(max-width:480px){main{width:calc(100% - 20px);margin:22px auto 50px}.card{border-radius:23px;padding:22px 20px}.summary{grid-template-columns:1fr 1fr}.summary strong{font-size:13px}.photo-list{grid-template-columns:1fr}.photo-slot{min-height:80px;display:grid;grid-template-columns:1fr auto;justify-items:start;text-align:left}.photo-slot img{max-width:100px;grid-row:span 2}.photo-slot.done{grid-template-columns:100px 1fr}.camera-actions .btn{min-width:0;font-size:13px}}
 </style>
-
-<style id="embedded-contract-safe-layout-v2">
-/* SOMENTE O CONTRATO do link público — proposta comercial permanece inalterada */
-.contract-scroll{max-height:none!important;overflow:visible!important}
-.contract-paper{min-height:0!important;overflow:visible!important;padding:0!important;box-shadow:none!important}
-.contract-document-pages{display:block!important;gap:0!important;overflow:visible!important}
-.contract-document-pages .cw-page{
-  width:100%!important;height:auto!important;min-height:0!important;margin:0!important;
-  padding-left:56px!important;padding-right:56px!important;
-  overflow:visible!important;box-shadow:none!important;
-  page-break-after:auto!important;break-after:auto!important;
-  page-break-inside:auto!important;break-inside:auto!important;
-}
-.contract-document-pages .cw-page:not(.cover){padding-top:0!important;padding-bottom:0!important}
-.contract-document-pages .cw-page.cover{padding:54px 72px 40px!important;display:block!important}
-.contract-document-pages .cw-page:not(.cover) .cw-head,
-.contract-document-pages .cw-head{
-  position:relative!important;left:auto!important;right:auto!important;top:auto!important;height:auto!important;
-  margin:30px 0 26px!important;
-}
-.contract-document-pages .cw-foot{display:none!important}
-.contract-document-pages .cw-page:before{pointer-events:none;z-index:0}
-.contract-document-pages .cw-page>*{position:relative;z-index:1}
-.contract-document-pages .cw-page h2,
-.contract-document-pages .cw-page h3,
-.contract-document-pages .cw-strip{break-after:avoid-page!important;page-break-after:avoid!important}
-.contract-document-pages .cw-clause,
-.contract-document-pages .cw-parties,
-.contract-document-pages .cw-cover-info,
-.contract-document-pages .cw-sign-city,
-.contract-document-pages .cw-signatures,
-.contract-document-pages .cw-evidence{
-  break-inside:avoid-page!important;page-break-inside:avoid!important;
-}
-.contract-document-pages .cw-data,
-.contract-document-pages .cw-table tr,
-.contract-document-pages .cw-signatures>div{break-inside:avoid-page!important;page-break-inside:avoid!important}
-.contract-document-pages .cw-table{break-inside:auto!important;page-break-inside:auto!important}
-.contract-document-pages .cw-clause,
-.contract-document-pages .cw-text,
-.contract-document-pages .cw-clause p,
-.contract-document-pages .cw-text p{orphans:4;widows:4}
-
-@media(max-width:700px){
-  .contract-document-pages .cw-page{padding-left:24px!important;padding-right:24px!important}
-  .contract-document-pages .cw-page.cover{padding:42px 24px 34px!important}
-  .contract-document-pages .cw-page:not(.cover) .cw-head,
-  .contract-document-pages .cw-head{margin:24px 0 20px!important}
-}
-
-@media print{
-  @page{size:A4;margin:16mm 15mm 17mm}
-  body.print-contract .contract-flow{display:block!important;padding:0!important;max-width:none!important}
-  body.print-contract .contract-card,body.print-contract .contract-paper{padding:0!important;box-shadow:none!important;background:#fff!important}
-  body.print-contract .contract-scroll{max-height:none!important;overflow:visible!important}
-  body.print-contract .contract-document-pages{display:block!important;gap:0!important}
-  body.print-contract .contract-document-pages .cw-page,
-  body.print-contract .contract-document-pages .cw-page:not(.cover){
-    width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;
-    overflow:visible!important;box-shadow:none!important;
-    page-break-after:auto!important;break-after:auto!important;
-    page-break-inside:auto!important;break-inside:auto!important;
-  }
-  body.print-contract .contract-document-pages .cw-page.cover{
-    padding:0!important;break-after:page!important;page-break-after:always!important;
-  }
-  body.print-contract .contract-document-pages .cw-page:not(.cover) .cw-head,
-  body.print-contract .contract-document-pages .cw-head{
-    position:relative!important;left:auto!important;right:auto!important;top:auto!important;height:auto!important;
-    margin:0 0 7mm!important;
-  }
-  body.print-contract .contract-document-pages .cw-foot{display:none!important}
-  body.print-contract .contract-document-pages .cw-page h2,
-  body.print-contract .contract-document-pages .cw-page h3,
-  body.print-contract .contract-document-pages .cw-strip{break-after:avoid-page!important;page-break-after:avoid!important}
-  body.print-contract .contract-document-pages .cw-clause,
-  body.print-contract .contract-document-pages .cw-parties,
-  body.print-contract .contract-document-pages .cw-cover-info,
-  body.print-contract .contract-document-pages .cw-sign-city,
-  body.print-contract .contract-document-pages .cw-signatures,
-  body.print-contract .contract-document-pages .cw-evidence{
-    break-inside:avoid-page!important;page-break-inside:avoid!important;
-  }
-  body.print-contract .contract-document-pages .cw-data,
-  body.print-contract .contract-document-pages .cw-table tr,
-  body.print-contract .contract-document-pages .cw-signatures>div{break-inside:avoid-page!important;page-break-inside:avoid!important}
-  body.print-contract .contract-document-pages .cw-table{break-inside:auto!important;page-break-inside:auto!important}
-  body.print-contract .contract-document-pages .cw-clause,
-  body.print-contract .contract-document-pages .cw-text,
-  body.print-contract .contract-document-pages .cw-clause p,
-  body.print-contract .contract-document-pages .cw-text p{orphans:4;widows:4}
-}
-</style>
-
-
-<style id="embedded-contract-continuous-v3">
-/* V3 — contrato do link público em fluxo único e contínuo */
-.contract-scroll{max-height:none!important;overflow:visible!important;border-radius:0!important}
-.contract-paper{min-height:0!important;overflow:visible!important;padding:0!important;box-shadow:none!important;border-radius:0!important}
-.contract-document-pages{display:block!important;gap:0!important;overflow:visible!important}
-.contract-document-pages .cw-page.cover{
-  width:100%!important;height:auto!important;min-height:0!important;margin:0!important;
-  padding:54px 72px 40px!important;overflow:visible!important;box-shadow:none!important;
-}
-.contract-document-pages .cw-page.contract-continuous{
-  position:relative!important;width:100%!important;height:auto!important;min-height:0!important;
-  margin:0!important;padding:46px 56px 58px!important;background:#fff!important;
-  overflow:visible!important;box-shadow:none!important;
-  page-break-after:auto!important;break-after:auto!important;
-  page-break-inside:auto!important;break-inside:auto!important;
-}
-.contract-document-pages .cw-page.contract-continuous .cw-head{
-  position:relative!important;left:auto!important;right:auto!important;top:auto!important;height:auto!important;
-  margin:0 0 30px!important;
-}
-.contract-document-pages .cw-page.contract-continuous .cw-foot{display:none!important}
-.contract-document-pages .cw-page.contract-continuous:before{pointer-events:none;z-index:0}
-.contract-document-pages .cw-page.contract-continuous>*{position:relative;z-index:1}
-.contract-document-pages .cw-page.contract-continuous h2,
-.contract-document-pages .cw-page.contract-continuous h3,
-.contract-document-pages .cw-page.contract-continuous .cw-strip{
-  break-after:avoid-page!important;page-break-after:avoid!important;
-}
-.contract-document-pages .cw-page.contract-continuous .cw-clause,
-.contract-document-pages .cw-page.contract-continuous .cw-parties,
-.contract-document-pages .cw-page.contract-continuous .cw-cover-info,
-.contract-document-pages .cw-page.contract-continuous .cw-sign-city,
-.contract-document-pages .cw-page.contract-continuous .cw-signatures,
-.contract-document-pages .cw-page.contract-continuous .cw-evidence,
-.contract-document-pages .cw-page.contract-continuous .cw-data,
-.contract-document-pages .cw-page.contract-continuous .cw-table tr,
-.contract-document-pages .cw-page.contract-continuous .cw-signatures>div{
-  break-inside:avoid-page!important;page-break-inside:avoid!important;
-}
-.contract-document-pages .cw-page.contract-continuous .cw-table{break-inside:auto!important;page-break-inside:auto!important}
-.contract-document-pages .cw-page.contract-continuous .cw-clause,
-.contract-document-pages .cw-page.contract-continuous .cw-text,
-.contract-document-pages .cw-page.contract-continuous .cw-clause p,
-.contract-document-pages .cw-page.contract-continuous .cw-text p{orphans:4;widows:4}
-
-@media(max-width:700px){
-  .contract-document-pages .cw-page.cover{padding:42px 24px 34px!important}
-  .contract-document-pages .cw-page.contract-continuous{padding:32px 24px 42px!important}
-  .contract-document-pages .cw-page.contract-continuous .cw-head{margin-bottom:24px!important}
-}
-
-@media print{
-  @page{size:A4;margin:16mm 15mm 17mm}
-  body.print-contract,body.print-contract *{overflow:visible!important}
-  body.print-contract .contract-flow{display:block!important;padding:0!important;max-width:none!important}
-  body.print-contract .contract-card,body.print-contract .contract-paper{padding:0!important;box-shadow:none!important;background:#fff!important}
-  body.print-contract .contract-scroll{max-height:none!important;overflow:visible!important}
-  body.print-contract .contract-document-pages{display:block!important;gap:0!important}
-  body.print-contract .contract-document-pages .cw-page.cover{
-    width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;
-    overflow:visible!important;box-shadow:none!important;
-    break-after:page!important;page-break-after:always!important;
-  }
-  body.print-contract .contract-document-pages .cw-page.contract-continuous{
-    width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;
-    overflow:visible!important;box-shadow:none!important;
-    break-after:auto!important;page-break-after:auto!important;
-    break-inside:auto!important;page-break-inside:auto!important;
-  }
-  body.print-contract .contract-document-pages .cw-page.contract-continuous .cw-head{margin:0 0 7mm!important}
-  body.print-contract .contract-document-pages .cw-page.contract-continuous .cw-foot{display:none!important}
-}
-</style>
-
 </head>
 <body>
-  <main id="proposalFlow" class="shell">
-    <section class="hero">
-      <div class="intro dark card"><span class="kicker">Etapa 1 de 2 · Proposta comercial</span><h1 id="title">Sua proposta solar está pronta.</h1><p>Confira os dados do projeto e registre seu aceite. Assim que você confirmar a proposta, o contrato será aberto automaticamente para assinatura digital.</p></div>
-      <aside class="summary card"><img id="logo" class="logo" alt="Logo" style="display:none"><div class="metric-grid"><div class="metric"><span>Cliente</span><strong id="clientName">—</strong></div><div class="metric"><span>Proposta</span><strong id="proposalNumber">—</strong></div><div class="metric"><span>Potência</span><strong id="power">—</strong></div><div class="metric"><span>Status</span><strong id="proposalStatus">Carregando</strong></div></div></aside>
-    </section>
-    <section class="proposal card"><div class="proposal-head"><h2>Proposta online</h2><div class="actions"><button id="printBtn" class="btn btn-ghost" type="button">Salvar proposta em PDF</button><a id="openPdf" class="btn btn-secondary" href="#" target="_blank" rel="noopener" style="display:none">Abrir PDF</a></div></div><div id="proposalBox" class="empty"><div><strong>Carregando proposta...</strong><br><span>Aguarde alguns segundos.</span></div></div></section>
-    <section id="acceptSection" class="accept card"><h2>Aceite digital da proposta</h2><p>O aceite comercial não encerra a assinatura. Na próxima tela você verá o contrato completo e concluirá a contratação com assinatura e foto capturada pela câmera.</p><div class="form-grid"><label><span>Nome completo</span><input id="acceptName" type="text" autocomplete="name"></label><label><span>CPF/CNPJ</span><input id="acceptDoc" type="text" inputmode="numeric"></label></div><label class="check"><input id="acceptCheck" type="checkbox"><div>Declaro que li a proposta, estou de acordo com as condições comerciais e autorizo a geração do contrato para assinatura.</div></label><div class="actions"><button id="acceptBtn" class="btn btn-primary" type="button">Aceitar proposta e abrir contrato</button><button id="reloadBtn" class="btn btn-secondary" type="button">Recarregar dados</button></div><div id="statusBox" class="status"></div></section>
-  </main>
-
-  <main id="contractFlow" class="contract-flow hidden">
-    <div class="contract-top">
-      <div><span class="step">Etapa 2 de 2 · Contrato</span><h1>Assinatura do contrato</h1><p>A proposta foi aceita. Leia o contrato e conclua a assinatura com uma foto capturada pela câmera neste aparelho.</p></div>
-      <div class="actions"><button id="backToProposal" class="btn btn-secondary" type="button">Ver proposta</button><button id="printContract" class="btn btn-primary" type="button">Salvar contrato em PDF</button></div>
+<main>
+  <div class="brand"><div class="symbol">☀</div><div><strong>Soolarwin</strong><span>Proposta e contratação digital segura</span></div></div>
+  <div class="steps"><b id="mark1" class="active">1 · Proposta</b><b id="mark2">2 · Contrato</b><b id="mark3">3 · Identificação e assinatura</b></div>
+  <section id="loading" class="card"><h1>Carregando sua proposta...</h1><p class="lead">Consultando os dados publicados no Firebase.</p></section>
+  <section id="step1" class="card hidden">
+    <h1>Aceite digital da proposta</h1><p class="lead">Confira os dados comerciais, baixe a proposta principal e avance para ler o contrato completo. O aceite comercial não substitui a assinatura do contrato.</p>
+    <div id="summary" class="summary"></div>
+    <a id="proposalPdf1" class="btn secondary" target="_blank" rel="noopener">Abrir / baixar proposta principal (PDF)</a>
+    <label class="field"><span>Nome completo</span><input id="name" required maxlength="120" autocomplete="name" placeholder="Nome completo do contratante"></label>
+    <label class="field"><span>CPF/CNPJ</span><input id="document" required inputmode="numeric" autocomplete="off" placeholder="Digite seu CPF ou CNPJ"></label>
+    <label class="check"><input id="agreeProposal" type="checkbox"><span>Declaro que li a proposta e concordo com suas condições comerciais. Sei que ainda preciso ler e assinar o contrato.</span></label>
+    <button id="accept" class="btn primary" type="button">Aceitar proposta e abrir contrato</button>
+    <div id="err1" aria-live="polite" class="hidden"></div>
+  </section>
+  <section id="step2" class="card hidden">
+    <h1>Leia seu contrato completo</h1><p class="lead">Este é o contrato gerado a partir da mesma proposta do CRM, com seus equipamentos, investimento, condições e cláusulas.</p>
+    <div class="notice">O contrato abaixo pode ser rolado horizontalmente no celular para visualizar a página A4. Use os botões para abrir em outra aba ou salvar o PDF.</div>
+    <div class="viewer"><iframe id="contractFrame" title="Contrato completo da proposta" loading="lazy"></iframe></div>
+    <p class="viewer-note">O contrato é exibido com o modelo original do CRM. A assinatura ficará vinculada a esta proposta.</p>
+    <a id="contractLink" class="btn secondary" target="_blank" rel="noopener">Abrir contrato em outra aba / imprimir</a>
+    <a id="proposalPdf2" class="btn outline" target="_blank" rel="noopener">Baixar proposta principal (PDF)</a>
+    <label class="check"><input id="agreeContract" type="checkbox"><span>Li o contrato completo e concordo com suas condições para prosseguir com minha identificação e assinatura.</span></label>
+    <button id="continue" class="btn primary" type="button">Continuar para identificação e assinatura</button>
+    <button class="btn ghost back1" type="button">Voltar à proposta</button>
+    <div id="err2" aria-live="polite" class="hidden"></div>
+  </section>
+  <section id="step3" class="card hidden">
+    <h1>Identificação e assinatura</h1><p class="lead">Registre o documento de identificação (frente e verso), tire uma selfie agora pela câmera e assine no espaço indicado. Os comprovantes ficam protegidos no banco privado do CRM.</p>
+    <div class="notice">A câmera deve ser autorizada no navegador. Por segurança, as fotos são registradas ao vivo nesta página, sem selecionar imagens da galeria.</div>
+    <div class="photo-list">
+      <div id="slotFront" class="photo-slot"><span>1. Documento — frente</span><img alt="Prévia frente"><button data-camera="front" type="button">Abrir câmera</button></div>
+      <div id="slotBack" class="photo-slot"><span>2. Documento — verso</span><img alt="Prévia verso"><button data-camera="back" type="button">Abrir câmera</button></div>
+      <div id="slotSelfie" class="photo-slot"><span>3. Selfie do contratante</span><img alt="Prévia selfie"><button data-camera="selfie" type="button">Abrir câmera</button></div>
     </div>
-    <div class="contract-layout">
-      <section class="contract-card"><div class="contract-scroll"><article id="contractDocument" class="contract-paper"></article></div></section>
-      <aside id="signaturePanel" class="sign-panel">
-        <h2>Concluir assinatura</h2><p>Para validar o contrato, desenhe sua assinatura e capture uma selfie usando a câmera frontal. Não existe opção de escolher foto da galeria.</p>
-        <div class="field-label">Assinatura do cliente</div>
-        <div class="signature-box"><canvas id="contractSignatureCanvas"></canvas></div>
-        <div class="actions" style="margin-top:10px"><button id="clearSignature" class="btn btn-ghost" type="button">Limpar assinatura</button></div>
-        <div class="camera-card">
-          <div class="field-label">Foto do cliente no momento da assinatura</div>
-          <div class="camera-frame"><div id="cameraPlaceholder" class="camera-placeholder">A câmera ainda não foi ativada.<br>Toque em “Ativar câmera frontal”.</div><video id="cameraVideo" class="hidden" autoplay playsinline muted></video><img id="selfiePreview" class="hidden" alt="Selfie capturada"><span class="camera-badge">Câmera frontal</span></div>
-          <canvas id="cameraCanvas" class="hidden"></canvas>
-          <div class="actions" style="margin-top:10px"><button id="startCamera" class="btn btn-secondary" type="button">Ativar câmera frontal</button><button id="capturePhoto" class="btn btn-success hidden" type="button">Capturar foto</button><button id="retakePhoto" class="btn btn-ghost hidden" type="button">Refazer foto</button></div>
-          <p class="camera-note">Por segurança, a foto é capturada somente pela câmera. Em celulares, o site deve estar publicado em HTTPS para o navegador liberar a câmera.</p>
-        </div>
-        <label class="check"><input id="contractCheck" type="checkbox"><div>Declaro que li e aceito integralmente o contrato exibido nesta página e confirmo que a assinatura e a foto pertencem a mim.</div></label>
-        <button id="signContractBtn" class="btn btn-primary" type="button" style="width:100%">Assinar contrato e concluir</button>
-        <div id="contractStatusBox" class="sign-status"></div>
-        <div class="security-list"><div class="security-item"><b>✓</b><span>Assinatura desenhada no dispositivo</span></div><div class="security-item"><b>✓</b><span>Selfie capturada pela câmera frontal</span></div><div class="security-item"><b>✓</b><span>Registro de data, hora, navegador e IP quando disponível</span></div></div>
-      </aside>
-    </div>
-  </main>
-
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-    import { getFirestore, doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-
-    const firebaseConfig={"apiKey":"AIzaSyCYSQfnPLyV9B6osiZhsLYYrF64YLhGkMA","authDomain":"energiasolar-67b14.firebaseapp.com","databaseURL":"https://energiasolar-67b14-default-rtdb.firebaseio.com","projectId":"energiasolar-67b14","storageBucket":"energiasolar-67b14.firebasestorage.app","messagingSenderId":"394822890491","appId":"1:394822890491:web:5afc55e01902bbf142915e"};
-    const app=initializeApp(firebaseConfig);const db=getFirestore(app);const params=new URLSearchParams(location.search);const proposalId=params.get('id')||'';const cpfParam=onlyDigits(params.get('cpf')||'');let proposal=null;let directPdf=params.get('pdf')||'';let signaturePad=null;let cameraStream=null;let selfieDataUrl='';const $=id=>document.getElementById(id);
-
-    function onlyDigits(v=''){return String(v||'').replace(/\D/g,'')}
-    function maskDoc(v=''){const d=onlyDigits(v);if(d.length===11)return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');if(d.length===14)return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5');return v||''}
-    function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
-    function num(v,d=0){return Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})}
-    function dateTimeBR(v){try{return new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'medium'}).format(new Date(v))}catch(_){return String(v||'')}}
-    function esc(v=''){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
-    function attr(v=''){return esc(v).replace(/`/g,'&#96;')}
-    function status(msg,cls=''){ $('statusBox').innerHTML=cls?`<span class="${cls}">${msg}</span>`:msg; }
-    function contractStatus(msg,cls=''){ $('contractStatusBox').innerHTML=cls?`<span class="${cls}">${msg}</span>`:msg; }
-    function setPdf(url){if(!url)return;directPdf=url;$('proposalBox').innerHTML=`<iframe class="pdf-frame" src="${attr(url)}"></iframe>`;$('openPdf').href=url;$('openPdf').style.display='inline-flex'}
-
-    function hydrateFromUrl(){const name=params.get('name')||'';const numParam=params.get('num')||proposalId;const power=params.get('power')||'';$('clientName').textContent=name||'Cliente';$('proposalNumber').textContent=numParam||'—';$('power').textContent=power?`${power} kWp`:'—';$('proposalStatus').textContent='Enviada';$('acceptName').value=name;$('acceptDoc').value=maskDoc(cpfParam);if(directPdf)setPdf(directPdf);else renderOnlineProposal({clientName:name,number:numParam,actualPower:Number(String(power).replace(',','.'))||0,city:params.get('city')||''})}
-
-    function renderOnlineProposal(data={}){const p=data.presentation||data;const title=p.coverTitle||'Projeto Solar Fotovoltaico';$('proposalBox').className='online-proposal';$('proposalBox').innerHTML=`<div class="band"><h3>${esc(title)}</h3><p>${esc(p.summaryText||'Solução fotovoltaica para transformar custo de energia em previsibilidade financeira, com engenharia aplicada e acompanhamento do desempenho.')}</p></div><div class="cards"><div class="mini"><span>Potência DC</span><strong>${num(p.actualPower||data.actualPower,2)} kWp</strong></div><div class="mini"><span>Geração estimada</span><strong>${num(p.monthlyGeneration||data.monthlyGeneration,0)} kWh/mês</strong></div><div class="mini"><span>Economia mensal</span><strong>${p.monthlySavingFormatted||money(p.monthlySaving||data.monthlySaving)}</strong></div></div><div class="two"><div class="box"><h3>Resumo financeiro</h3><table class="table"><tbody><tr><th>Investimento</th><td>${p.investmentFormatted||money(p.investment||data.investment)}</td></tr><tr><th>Economia anual</th><td>${p.annualSavingFormatted||money(p.annualSaving||data.annualSaving)}</td></tr><tr><th>Payback</th><td>${num(p.payback||data.payback,1)} anos</td></tr><tr><th>Condição</th><td>${esc(p.paymentMethod||'Conforme proposta')}</td></tr></tbody></table></div><div class="box"><h3>Solução técnica</h3><table class="table"><tbody><tr><th>Módulos</th><td>${num(p.moduleQty,0)} × ${num(p.modulePower,0)} Wp ${esc(p.moduleBrand||'')}</td></tr><tr><th>Inversores</th><td>${num(p.inverterQty,0)} × ${num(p.inverterPower,0)} kW ${esc(p.inverterBrand||'')}</td></tr><tr><th>Estrutura</th><td>${esc(p.structureType||'Fotovoltaica')}</td></tr><tr><th>Local</th><td>${esc(p.city||data.city||'—')}</td></tr></tbody></table></div></div><div class="notice">Após o aceite desta proposta, o contrato será aberto automaticamente. A contratação só será marcada como assinada depois da assinatura contratual e da foto capturada pela câmera.</div>`}
-
-    function contractData(){const snap=proposal?.pdfProposal||{};const company=proposal?.pdfCompany||{};const p=proposal?.presentation||{};const client=snap.client||{};return{companyName:company.tradeName||company.name||proposal?.companyName||'Empresa',companyDoc:company.document||'',companyAddress:company.address||company.city||'',companyContact:[company.phone||proposal?.companyPhone,company.email||proposal?.companyEmail,company.website||proposal?.companyWebsite].filter(Boolean).join(' | '),clientName:proposal?.acceptance?.clientName||proposal?.clientName||client.name||$('acceptName').value||'Cliente',clientDoc:proposal?.acceptance?.document||proposal?.clientDocument||client.document||onlyDigits($('acceptDoc').value),clientAddress:client.address||client.city||proposal?.city||p.city||'',consumerUnit:client.consumerUnit||'',distributor:client.distributor||'',city:client.city||proposal?.city||p.city||'',systemPower:Number(p.actualPower||proposal?.actualPower||snap.actualPower||0),moduleQty:Number(p.moduleQty||snap.technical?.moduleManualQty||0),modulePower:Number(p.modulePower||snap.technical?.moduleManualPower||0),inverters:p.inverterSummary||p.inverterBrand||'Conforme proposta aprovada',investment:Number(p.investment||proposal?.investment||snap.commercial?.price||0),payment:p.paymentMethod||snap.commercial?.paymentMethod||'Conforme proposta comercial aprovada',guarantees:p.guarantees||proposal?.guarantees||snap.guarantees||{}}}
-
-    function renderContractDocument(){
-      const d=contractData(),ev=proposal?.contractAcceptance||{},signed=proposal?.contractStatus==='Assinado'&&ev.signature&&ev.selfie;
-      const company=proposal?.pdfCompany||{}, snap=proposal?.pdfProposal||{}, p=proposal?.presentation||{};
-      const companyCity=company.city||'JARAGUÁ DO SUL - SC';
-      const companyDoc=d.companyDoc?maskDoc(d.companyDoc):'';
-      const contactParts=[company.phone||proposal?.companyPhone,company.email||proposal?.companyEmail,company.website||proposal?.companyWebsite].filter(Boolean);
-      const companyContact=contactParts.join(' | ')||d.companyContact||'';
-      const logo=proposal?.companyLogo||company.logo||'';
-      const moduleBrand=p.moduleBrand||snap.technical?.moduleManualBrand||'';
-      const moduleModel=p.moduleModel||snap.technical?.moduleManualModel||'';
-      const moduleDesc=[moduleModel,moduleBrand].filter(Boolean).join(' - ')||`${num(d.modulePower,0)} W`;
-      const structure=p.structureType||snap.technical?.structureType||'Conforme projeto';
-      const proposalNo=proposal?.number||proposalId;
-      const signedDate=ev.signedAt||proposal?.contractSignedAt||new Date().toISOString();
-      const dateLabel=new Date(signedDate).toLocaleDateString('pt-BR');
-      const warranty=d.guarantees||{};
-      const wModule=warranty.module||warranty.modules||'12 anos produto / 30 anos desempenho';
-      const wInverter=warranty.inverter||warranty.inverters||'10 anos';
-      const wStructure=warranty.structure||'10 anos';
-      const wInstall=warranty.installation||warranty.install||'5 anos';
-      const head=()=>`<header class="cw-head"><div class="cw-brand">${logo?`<img src="${attr(logo)}" alt="${esc(d.companyName)}">`:`<strong>${esc(d.companyName)}</strong>`}</div><div class="cw-contact"><strong>${esc(companyCity)}</strong><span>${esc(companyContact)}</span>${companyDoc?`<span>${esc(companyDoc)}</span>`:''}</div><div class="cw-mark">SW</div></header>`;
-      const foot=n=>`<footer class="cw-foot"><span>${esc(d.companyName)} - Contrato comercial</span><strong>${n}</strong></footer>`;
-      const clause=(title,text)=>`<article class="cw-clause"><strong>${esc(title)}</strong> <p>${esc(text)}</p></article>`;
-      const table=(rows,heads)=>`<table class="cw-table"><thead><tr>${heads.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-      const page1=`<section class="cw-page cover"><div class="cw-cover-logo">${logo?`<img src="${attr(logo)}" alt="${esc(d.companyName)}">`:`<div>${esc(d.companyName)}</div>`}</div><div class="cw-cover-title"><span>Contrato comercial</span><h1>Fornecimento de Gerador Fotovoltaico com Reserva de Domínio</h1></div><div class="cw-between"><p>Celebrado entre</p><strong>${esc(d.companyName)}</strong><small>como CONTRATADA</small><em>e</em><strong>${esc(d.clientName)}</strong><small>como CONTRATANTE</small></div><div class="cw-cover-info"><div><span>UC geradora</span><strong>${esc(d.consumerUnit||'Não informada')}</strong></div><div><span>Sistema</span><strong>${num(d.systemPower,2)} kWp</strong></div><div><span>Data</span><strong>${dateLabel}</strong></div></div>${foot(1)}</section>`;
-      const equipmentRows=[['Módulo fotovoltaico',num(d.moduleQty,0)||'—',esc(moduleDesc)],['Inversores fotovoltaicos','1',esc(d.inverters)],['Estrutura de fixação','1 conjunto',esc(structure)],['Cabos, conectores e proteções','Conforme projeto','Materiais elétricos compatíveis com o sistema'],['Projeto, homologação e comissionamento','1 serviço','Escopo técnico e documental conforme concessionária']];
-      const page2=`<section class="cw-page">${head()}<h2>Contrato de fornecimento de gerador fotovoltaico com reserva de domínio</h2><div class="cw-parties"><div><div class="cw-data"><span>Contratada</span><strong>${esc(d.companyName)}</strong></div><div class="cw-data"><span>CNPJ</span><strong>${esc(companyDoc||'Não informado')}</strong></div><div class="cw-data"><span>Endereço</span><strong>${esc(d.companyAddress||companyCity)}</strong></div></div><div><div class="cw-data"><span>Contratante</span><strong>${esc(d.clientName)}</strong></div><div class="cw-data"><span>CPF/CNPJ</span><strong>${esc(maskDoc(d.clientDoc)||'Não informado')}</strong></div><div class="cw-data"><span>Endereço</span><strong>${esc(d.clientAddress||d.city||'Não informado')}</strong></div></div></div>${clause('Cláusula Primeira - Do objeto do contrato','O presente instrumento tem por objeto o fornecimento de Gerador Fotovoltaico por parte da CONTRATADA em favor do CONTRATANTE, consistindo na compra, venda, instalação, acompanhamento documental e prestação de serviços relacionados ao sistema solar fotovoltaico aprovado comercialmente.') }<p class="cw-text">O sistema será dimensionado conforme dados de consumo, condições do local, projeto executivo e normas aplicáveis da concessionária. A geração média é estimativa técnica e pode variar conforme clima, sombreamento, sujeira, orientação, temperatura, indisponibilidades e demais fatores externos.</p><h3 class="cw-strip">Gerador fotovoltaico - ${num(d.systemPower,2)} kWp</h3>${table(equipmentRows,['Item','Qtd.','Descrição'])}${foot(2)}</section>`;
-      const specRows=[['Potência',`${num(d.modulePower,0)} W`],['Quantidade',`${num(d.moduleQty,0)} unidade(s)`],['Modelo',esc(moduleDesc)],['Tipo de célula','Módulo monocristalino ou tecnologia equivalente conforme disponibilidade técnica']];
-      const invRows=[['Potência AC total',esc(d.inverters)],['Quantidade total','Conforme proposta'],['Configuração',esc(d.inverters)]];
-      const page3=`<section class="cw-page">${head()}<h3>2.1 Módulos fotovoltaicos</h3>${table(specRows,['Característica','Descrição'])}<h3>2.2 Inversores</h3>${table(invRows,['Característica','Descrição'])}${clause('Cláusula Terceira - Área estimada','A área estimada para instalação do sistema é de acordo com vistoria técnica, podendo sofrer ajustes conforme estrutura, layout final, acessos, normas técnicas e disponibilidade dos equipamentos.')}${clause('Cláusula Quarta - Geração estimada','A geração média estimada é meramente exemplificativa e não representa garantia de geração mínima. O desempenho dependerá de fatores climáticos, exposição solar, consumo local, funcionamento da rede, manutenção e condições de operação.')}${clause('Cláusula Quinta - Substituição técnica','Na falta de disponibilidade de equipamento especificado, a CONTRATADA poderá fornecer produto similar ou de potência equivalente/superior, desde que preserve a finalidade técnica do sistema, sem prejuízo ao CONTRATANTE.')}${foot(3)}</section>`;
-      const page4=`<section class="cw-page">${head()}<h2>Do valor do contrato e condições de pagamento</h2>${clause('Cláusula Sexta - Valor',`Pelos serviços e equipamentos contratados, o CONTRATANTE pagará à CONTRATADA a importância de ${money(d.investment)}, conforme condição comercial: ${d.payment}.`)}${clause('Parágrafo Primeiro','Os pagamentos deverão ser realizados por meio indicado pela CONTRATADA, podendo incluir depósito, transferência, PIX, boleto bancário, financiamento ou outra condição expressamente aprovada entre as partes.')}${clause('Parágrafo Segundo','Parcelas não pagas nos respectivos vencimentos poderão ficar sujeitas a multa, correção monetária, juros de mora e demais encargos previstos em proposta, boleto, contrato ou legislação aplicável.')}<h2>Do prazo de execução</h2>${clause('Cláusula Sétima - Prazo','O prazo de execução será contado a partir da liberação comercial, faturamento/recebimento dos equipamentos, documentação completa, acesso ao local e condições adequadas para instalação.')}${clause('Parágrafo Único','Prazos poderão ser prorrogados por fatores externos, incluindo chuvas, força maior, indisponibilidade de rede, exigências da concessionária, falta de documentos, necessidade de adequações técnicas ou paralisações não atribuíveis à CONTRATADA.')}<h2>Reserva de domínio</h2>${clause('Cláusula Oitava','Fica estabelecida a reserva de domínio em favor da CONTRATADA até o integral pagamento das obrigações pactuadas neste instrumento.')}${foot(4)}</section>`;
-      const respClient=['Disponibilizar local de trabalho, acesso, documentos e condições adequadas para montagem e operação dos equipamentos.','Responsabilizar-se pela integridade da edificação, telhado, estrutura ou local onde será instalado o sistema fotovoltaico.','Executar adequações estruturais, elétricas, civis ou de padrão de entrada quando forem necessárias para viabilizar a instalação/homologação.','Disponibilizar internet ou meio de comunicação quando necessário para monitoramento dos inversores.','Não alterar o projeto por conta própria sem avaliação técnica, sob pena de custos adicionais e perda de garantia.'];
-      const respCompany=['Executar a instalação de forma técnica, dentro das normas e especificações aplicáveis.','Fornecer materiais, acessórios, equipamentos e mão de obra necessários ao escopo contratado.','Responsabilizar-se pela segurança dos empregados próprios ou subcontratados durante a execução.','Fornecer orientação documental e acompanhamento das etapas de homologação previstas no escopo.'];
-      const page5=`<section class="cw-page">${head()}<h2>Do local da entrega e instalação</h2>${clause('Cláusula Nona',`O local de entrega e instalação será ${d.clientAddress||d.city||'o endereço informado pelo CONTRATANTE'}, vinculado à unidade consumidora ${d.consumerUnit||'não informada'}.`)}<h2>Responsabilidades e obrigações do contratante</h2>${respClient.map((x,i)=>clause(`${String.fromCharCode(97+i)})`,x)).join('')}<h2>Responsabilidades e obrigações da contratada</h2>${respCompany.map((x,i)=>clause(`${String.fromCharCode(97+i)})`,x)).join('')}${foot(5)}</section>`;
-      const warrantyRows=[['Módulos fotovoltaicos',esc(String(wModule))],['Inversores',esc(String(wInverter))],['Estrutura de fixação',esc(String(wStructure))],['Instalação',esc(String(wInstall))]];
-      const page6=`<section class="cw-page">${head()}<h2>Da garantia de produtos</h2><p class="cw-text">As garantias seguem as condições dos fabricantes e da proposta comercial aprovada. A CONTRATADA poderá intermediar suporte, análise e encaminhamento de garantia quando aplicável.</p>${table(warrantyRows,['Família','Condição de garantia'])}${clause('Cláusula Décima Terceira','Em caso de não funcionamento ou funcionamento inadequado de produto em garantia, os serviços serão realizados a critério técnico da CONTRATADA, nas instalações do CONTRATANTE ou por procedimento indicado pelo fabricante.')}${clause('Cláusula Décima Quarta','A garantia não cobre mau uso, alterações por terceiros, surtos, descargas atmosféricas, falta de manutenção, danos por animais, danos estruturais, eventos climáticos extremos ou condições externas não controladas pela CONTRATADA.')}${clause('Cláusula Décima Quinta','A manutenção preventiva é recomendada periodicamente, podendo ter custos adicionais quando não estiver expressamente incluída na proposta comercial.')}${foot(6)}</section>`;
-      const page7=`<section class="cw-page">${head()}<h2>Da rescisão</h2>${clause('Cláusula Décima Sexta','Poderá o presente contrato ser rescindido de pleno direito caso uma das partes descumpra suas obrigações, sem prejuízo de cobrança de valores devidos, despesas realizadas, equipamentos adquiridos, serviços executados e eventuais penalidades aplicáveis.')}${clause('Cláusula Décima Sétima','O valor pago a título de entrada, sinal, arras, despesas de projeto, deslocamento, aquisição de equipamentos ou início de execução poderá ser retido total ou parcialmente conforme estágio do processo e custos já incorridos.')}${clause('Cláusula Décima Oitava','Em qualquer hipótese de rescisão, as partes realizarão acerto de contas considerando serviços executados, compromissos assumidos, equipamentos separados/adquiridos e pagamentos recebidos.')}<h2>Condições técnicas adicionais</h2>${clause('Cláusula Décima Nona','Serviços ou materiais não previstos, adequações de padrão, reforços estruturais, alterações de projeto, serviços civis, deslocamentos extras, troca de telhas, cabeamento adicional e exigências supervenientes poderão ser orçados separadamente.')}${clause('Cláusula Vigésima','O processo junto à concessionária somente será iniciado após o recebimento dos documentos necessários, autorização do CONTRATANTE e validação dos dados da unidade consumidora.')}${foot(7)}</section>`;
-      const sigHtml=signed?`<img class="cw-signature-image" src="${attr(ev.signature)}" alt="Assinatura do cliente">`:'';
-      const evidence=signed?`<div class="cw-evidence"><img src="${attr(ev.selfie)}" alt="Foto do cliente"><div><strong>Registro de assinatura digital</strong><p>Data/hora: ${esc(dateTimeBR(signedDate))}</p>${ev.ip?`<p>IP: ${esc(ev.ip)}</p>`:''}<p>Foto capturada diretamente pela câmera no momento da assinatura.</p></div></div>`:'';
-      const page8=`<section class="cw-page">${head()}<h2>Das disposições finais</h2>${clause('Cláusula Vigésima Primeira','As partes declaram que leram, compreenderam e aceitaram as condições comerciais, técnicas e operacionais deste contrato, vinculadas à proposta aprovada e aos anexos comerciais, quando houver.')}${clause('Cláusula Vigésima Segunda','A CONTRATADA não se responsabiliza por perdas de receita, lucros cessantes, interrupções de concessionária, atraso de vistoria, atraso de troca de medidor, condições climáticas, caso fortuito ou força maior.')}${clause('Cláusula Vigésima Terceira - Foro',`Fica eleito o foro da comarca de ${companyCity}, salvo disposição legal obrigatória em contrário, para dirimir controvérsias relativas ao presente instrumento.`)}<div class="cw-sign-city"><span>${esc(companyCity)}</span><span>${dateLabel}</span></div><div class="cw-signatures"><div>${sigHtml}<i></i><strong>CONTRATANTE</strong><span>${esc(d.clientName)}</span></div><div><i></i><strong>CONTRATADA</strong><span>${esc(d.companyName)}</span></div><div><i></i><strong>TESTEMUNHA</strong></div><div><i></i><strong>TESTEMUNHA</strong></div></div>${evidence}${foot(8)}</section>`;
-      $('contractDocument').innerHTML=`<div class="contract-document-pages">${page1+page2+page3+page4+page5+page6+page7+page8}</div>`;
-      mergeRenderedContractPages();
-    }
-
-
-    function mergeRenderedContractPages(){
-      const root=$('contractDocument');
-      const wrap=root?.querySelector('.contract-document-pages');
-      if(!wrap)return;
-      const pages=[...wrap.querySelectorAll(':scope > .cw-page')];
-      if(pages.length<2||wrap.querySelector(':scope > .cw-page.contract-continuous'))return;
-      const cover=pages.find(page=>page.classList.contains('cover'))||pages[0];
-      const contentPages=pages.filter(page=>page!==cover);
-      if(!contentPages.length)return;
-      const continuous=document.createElement('section');
-      continuous.className='cw-page contract-continuous';
-      const firstHead=contentPages.map(page=>page.querySelector(':scope > .cw-head')).find(Boolean);
-      if(firstHead)continuous.appendChild(firstHead.cloneNode(true));
-      contentPages.forEach(page=>{
-        [...page.children].forEach(node=>{
-          if(node.classList&&(node.classList.contains('cw-head')||node.classList.contains('cw-foot')))return;
-          continuous.appendChild(node);
-        });
-      });
-      cover.insertAdjacentElement('afterend',continuous);
-      contentPages.forEach(page=>page.remove());
-    }
-
-    function createSignaturePad(canvas){const ctx=canvas.getContext('2d');let drawing=false;let empty=true;function size(){const rect=canvas.getBoundingClientRect();const ratio=Math.max(devicePixelRatio||1,1);canvas.width=Math.max(1,Math.floor(rect.width*ratio));canvas.height=Math.max(1,Math.floor(rect.height*ratio));ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,rect.width,rect.height);ctx.lineWidth=2.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#10273d';empty=true}function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}canvas.addEventListener('pointerdown',e=>{e.preventDefault();drawing=true;canvas.setPointerCapture?.(e.pointerId);const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});canvas.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();empty=false});['pointerup','pointercancel','pointerleave'].forEach(t=>canvas.addEventListener(t,()=>{drawing=false}));size();return{clear:size,isEmpty:()=>empty,toDataURL:()=>canvas.toDataURL('image/png')}}
-
-    function stopCamera(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}}
-    async function startCamera(){contractStatus('Solicitando acesso à câmera...','warn');try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('Este navegador não oferece acesso direto à câmera.');if(!window.isSecureContext && !['localhost','127.0.0.1'].includes(location.hostname))throw new Error('A câmera exige que a página esteja publicada em HTTPS.');stopCamera();cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:720},height:{ideal:720}}});$('cameraVideo').srcObject=cameraStream;$('cameraVideo').classList.remove('hidden');$('cameraPlaceholder').classList.add('hidden');$('selfiePreview').classList.add('hidden');$('capturePhoto').classList.remove('hidden');$('retakePhoto').classList.add('hidden');$('startCamera').classList.add('hidden');contractStatus('Câmera ativa. Centralize seu rosto e capture a foto.','ok')}catch(e){console.warn(e);contractStatus(e.message||'Não foi possível acessar a câmera. Permita o acesso e tente novamente.','err')}}
-    function capturePhoto(){const video=$('cameraVideo');if(!video.videoWidth||!video.videoHeight){contractStatus('A câmera ainda está carregando. Tente novamente em instantes.','err');return}const c=$('cameraCanvas'),ctx=c.getContext('2d');const side=Math.min(video.videoWidth,video.videoHeight);const sx=(video.videoWidth-side)/2,sy=(video.videoHeight-side)/2;c.width=420;c.height=420;ctx.save();ctx.translate(420,0);ctx.scale(-1,1);ctx.drawImage(video,sx,sy,side,side,0,0,420,420);ctx.restore();selfieDataUrl=c.toDataURL('image/jpeg',.66);$('selfiePreview').src=selfieDataUrl;$('selfiePreview').classList.remove('hidden');$('cameraVideo').classList.add('hidden');$('capturePhoto').classList.add('hidden');$('retakePhoto').classList.remove('hidden');stopCamera();contractStatus('Foto capturada pela câmera. Agora confira a assinatura e confirme o contrato.','ok')}
-    function retakePhoto(){selfieDataUrl='';$('selfiePreview').src='';$('selfiePreview').classList.add('hidden');$('cameraPlaceholder').classList.remove('hidden');$('retakePhoto').classList.add('hidden');$('startCamera').classList.remove('hidden');contractStatus('Foto removida. Ative a câmera novamente para refazer.','warn')}
-    async function captureIp(){try{const r=await fetch('https://api64.ipify.org?format=json',{cache:'no-store'});if(r.ok){const d=await r.json();return d.ip||''}}catch(_){}return ''}
-
-    function openContractFlow(){stopCamera();$('proposalFlow').classList.add('hidden');$('contractFlow').classList.remove('hidden');renderContractDocument();setTimeout(()=>{signaturePad=createSignaturePad($('contractSignatureCanvas'));window.scrollTo({top:0,behavior:'smooth'})},80)}
-    function showProposal(){stopCamera();$('contractFlow').classList.add('hidden');$('proposalFlow').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
-    function showSignedSuccess(){stopCamera();renderContractDocument();const docNo=contractData().clientDoc;$('signaturePanel').innerHTML=`<div class="success-card"><strong>Contrato assinado ✓</strong><p>A assinatura e a foto foram registradas com sucesso.</p><div class="actions" style="justify-content:center;margin-top:16px"><a class="btn btn-success" href="cliente.html?cpf=${encodeURIComponent(onlyDigits(docNo))}&welcome=1&proposal=${encodeURIComponent(proposalId)}">Acompanhar meu projeto</a><button id="signedPrint" class="btn btn-secondary" type="button">Salvar contrato em PDF</button></div></div>`;setTimeout(()=>$('signedPrint')?.addEventListener('click',()=>printMode('print-contract')),0)}
-
-    async function accept(){const name=$('acceptName').value.trim();const docNo=onlyDigits($('acceptDoc').value||cpfParam);const publishedDoc=onlyDigits(proposal?.clientDocument||proposal?.presentation?.document||'');if(!name||!docNo||!$('acceptCheck').checked){status('Preencha nome, CPF/CNPJ e marque a confirmação de aceite.','err');return}if(publishedDoc&&docNo!==publishedDoc){status('O CPF/CNPJ informado não corresponde ao documento desta proposta.','err');return}$('acceptBtn').disabled=true;$('acceptBtn').textContent='Registrando aceite...';const acceptedAt=new Date().toISOString();const companyId=proposal?.companyId||'company-demo';const companyName=proposal?.companyName||'Empresa';const acceptance={id:`accept-${proposalId}-${Date.now()}`,proposalId,companyId,clientName:name,document:docNo,acceptedAt,userAgent:navigator.userAgent.slice(0,250),source:'public-proposal-contract-flow'};try{await setDoc(doc(db,'public_proposals',proposalId),{status:'Aceita',acceptance,acceptedAt,updatedAt:acceptedAt},{merge:true});setDoc(doc(db,'client_project_status',docNo),{id:docNo,cpf:docNo,cpfMasked:maskDoc(docNo),companyId,companyName,portalEnabled:true,proposalId,clientName:name,city:proposal?.city||proposal?.presentation?.city||params.get('city')||'',systemPower:Number(proposal?.actualPower||proposal?.presentation?.actualPower||params.get('power')||0),projectStage:'Projeto',progress:10,status:'Proposta aceita — contrato pendente',publicMessage:'Sua proposta foi aceita. Falta concluir a assinatura do contrato.',welcome:true,acceptedAt,updatedAt:acceptedAt},{merge:true}).catch(err=>console.warn('Acompanhamento não atualizado; aceite preservado.',err));proposal={...(proposal||{}),status:'Aceita',acceptance,acceptedAt,contractStatus:'Aguardando assinatura'};$('proposalStatus').textContent='Aceita';status('Proposta aceita. Abrindo o contrato para assinatura...','ok');setTimeout(openContractFlow,450)}catch(e){console.warn(e);localStorage.setItem(`proposal-acceptance-pending-${proposalId}`,JSON.stringify(acceptance));status(`Não foi possível registrar o aceite no Firestore${e?.code?` (${e.code})`:''}. Atualize as regras publicadas e tente novamente.`,'err')}finally{$('acceptBtn').disabled=false;$('acceptBtn').textContent='Aceitar proposta e abrir contrato'}}
-
-    async function signContract(){const d=contractData();if(!signaturePad||signaturePad.isEmpty()){contractStatus('Desenhe sua assinatura antes de concluir.','err');return}if(!selfieDataUrl){contractStatus('Capture sua foto usando a câmera frontal antes de concluir.','err');return}if(!$('contractCheck').checked){contractStatus('Marque a declaração de leitura e aceite do contrato.','err');return}const btn=$('signContractBtn');btn.disabled=true;btn.textContent='Registrando assinatura...';try{const signedAt=new Date().toISOString();const ip=await captureIp();const contractAcceptance={id:`contract-${proposalId}-${Date.now()}`,proposalId,companyId:proposal?.companyId||'company-demo',clientName:d.clientName,document:onlyDigits(d.clientDoc),signature:signaturePad.toDataURL(),selfie:selfieDataUrl,photoSource:'camera-front-getUserMedia',signedAt,ip,userAgent:navigator.userAgent.slice(0,250),source:'public-contract-signature'};await setDoc(doc(db,'public_proposals',proposalId),{contractStatus:'Assinado',contractAcceptance,contractSignedAt:signedAt,updatedAt:signedAt},{merge:true});const docNo=onlyDigits(d.clientDoc);if(docNo)await setDoc(doc(db,'client_project_status',docNo),{proposalId,clientName:d.clientName,status:'Contrato assinado',publicMessage:'Contrato assinado digitalmente. Nossa equipe dará continuidade às próximas etapas do projeto.',welcome:true,acceptedAt:proposal?.acceptedAt||signedAt,updatedAt:signedAt},{merge:true}).catch(()=>null);proposal={...proposal,contractStatus:'Assinado',contractAcceptance,contractSignedAt:signedAt};contractStatus('Contrato assinado com sucesso.','ok');showSignedSuccess()}catch(e){console.warn(e);const pending={proposalId,signature:signaturePad.toDataURL(),selfie:selfieDataUrl,createdAt:new Date().toISOString()};try{localStorage.setItem(`contract-signature-pending-${proposalId}`,JSON.stringify(pending))}catch(_){}contractStatus('Não foi possível registrar a assinatura no servidor. A página não marcará o contrato como assinado até a sincronização funcionar. Verifique a conexão e tente novamente.','err')}finally{if(document.body.contains(btn)){btn.disabled=false;btn.textContent='Assinar contrato e concluir'}}}
-
-    function printMode(mode){document.body.classList.remove('print-proposal','print-contract');document.body.classList.add(mode);const clean=()=>document.body.classList.remove('print-proposal','print-contract');window.addEventListener('afterprint',clean,{once:true});window.print();setTimeout(clean,1600)}
-
-    async function load(){hydrateFromUrl();if(!proposalId){status('Link de proposta inválido. Falta o ID da proposta.','err');return}try{const snap=await getDoc(doc(db,'public_proposals',proposalId));proposal=snap.exists()?{id:snap.id,...snap.data()}:null}catch(e){console.warn(e);status('Não foi possível consultar o Firestore. Verifique sua conexão.','warn')}if(!proposal)return;if(proposal.clientName||proposal.presentation?.clientName)$('clientName').textContent=proposal.clientName||proposal.presentation?.clientName;if(proposal.number||proposal.presentation?.number)$('proposalNumber').textContent=proposal.number||proposal.presentation?.number;if(proposal.actualPower)$('power').textContent=`${num(proposal.actualPower,2)} kWp`;$('proposalStatus').textContent=proposal.status||'Enviada';$('acceptName').value=proposal.acceptance?.clientName||proposal.clientName||proposal.presentation?.clientName||$('acceptName').value;$('acceptDoc').value=maskDoc(proposal.acceptance?.document||proposal.clientDocument||proposal.presentation?.document||cpfParam||'');if(proposal.companyLogo){$('logo').src=proposal.companyLogo;$('logo').style.display='block'}if(proposal.publicPdfUrl)setPdf(proposal.publicPdfUrl);else renderOnlineProposal(proposal);if(proposal.contractStatus==='Assinado'&&proposal.contractAcceptance?.signature&&proposal.contractAcceptance?.selfie){openContractFlow();setTimeout(showSignedSuccess,140);return}if(proposal.status==='Aceita'){status('Esta proposta já foi aceita. Abrindo o contrato que ainda aguarda assinatura.','ok');setTimeout(openContractFlow,250)}}
-
-    $('acceptBtn').addEventListener('click',accept);$('reloadBtn').addEventListener('click',load);$('printBtn').addEventListener('click',()=>printMode('print-proposal'));$('backToProposal').addEventListener('click',showProposal);$('printContract').addEventListener('click',()=>printMode('print-contract'));$('clearSignature').addEventListener('click',()=>{signaturePad?.clear();contractStatus('Assinatura limpa. Desenhe novamente.','warn')});$('startCamera').addEventListener('click',startCamera);$('capturePhoto').addEventListener('click',capturePhoto);$('retakePhoto').addEventListener('click',retakePhoto);$('signContractBtn').addEventListener('click',signContract);window.addEventListener('beforeunload',stopCamera);load();
-  </script>
-</body>
-</html>
+    <div id="cameraBox" class="camera hidden"><strong id="cameraTitle">Captura ao vivo</strong><video id="video" autoplay playsinline muted></video><div class="camera-actions"><button id="snap" type="button" class="btn primary">Fotografar agora</button><button id="cancelCamera" type="button" class="btn secondary">Fechar câmera</button></div></div>
+    <h3>Assine com o dedo ou com o mouse</h3><div class="signature"><canvas id="signaturePad" aria-label="Área de assinatura digital"></canvas></div><p class="signature-help">Faça sua assinatura no quadro branco acima.</p><button id="clearSig" class="btn ghost" type="button">Limpar assinatura</button>
+    <label class="check"><input id="agreeEvidence" type="checkbox"><span>Autorizo a captura e o armazenamento seguro das imagens do meu documento, da selfie e da assinatura como comprovantes desta contratação. Confirmo que estou assinando voluntariamente o contrato apresentado.</span></label>
+    <p class="privacy">Os comprovantes serão armazenados separadamente da proposta pública, com leitura restrita ao próprio signatário e à equipe autorizada da empresa. Não compartilhe este link com terceiros.</p>
+    <button id="finish" class="btn primary" type="button">Assinar contrato e salvar comprovantes</button>
+    <button id="back2" class="btn ghost" type="button">Voltar ao contrato</button>
+    <div id="err3" aria-live="polite" class="hidden"></div>
+  </section>
+  <section id="done" class="card hidden"><h1>Contrato assinado com sucesso</h1><div class="success">Seu aceite e seus comprovantes de identificação e assinatura foram registrados no Firebase. A contratação foi concluída.</div><p id="receipt" class="muted"></p><a id="contractFinal" class="btn primary" target="_blank" rel="noopener">Abrir contrato assinado</a><a id="proposalFinal" class="btn secondary" target="_blank" rel="noopener">Abrir proposta principal em PDF</a></section>
+  <div class="footer">Soolarwin · Contratação digital · Ambiente seguro HTTPS</div>
+</main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,updateDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const config={apiKey:'AIzaSyCYSQfnPLyV9B6osiZhsLYYrF64YLhGkMA',authDomain:'energiasolar-67b14.firebaseapp.com',databaseURL:'https://energiasolar-67b14-default-rtdb.firebaseio.com',projectId:'energiasolar-67b14',messagingSenderId:'394822890491',appId:'1:394822890491:web:5afc55e01902bbf142915e'};
+const app=initializeApp(config,'solarcrm-public-sign'),db=getFirestore(app),auth=getAuth(app);
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),proposalId=(params.get('id')||'').trim();
+const data={front:'',back:'',selfie:''};let publicRecord=null,stream=null,currentPhoto='',signed=false,points=0,lastPoint=null;
+const pdfHref=id=>'index.html?abrirPdf='+encodeURIComponent(id);
+const contractHref=id=>'index.html?contratoPublico='+encodeURIComponent(id);
+const digits=v=>String(v||'').replace(/\D/g,'');
+const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function error(id,message){const node=$(id);node.textContent=message;node.className='error';node.scrollIntoView({block:'nearest',behavior:'smooth'});}
+function clearError(id){$(id).textContent='';$(id).className='hidden'}
+function show(step){for(const id of ['loading','step1','step2','step3','done'])$(id).classList.toggle('hidden',id!==step);const active={'step1':1,'step2':2,'step3':3,'done':3}[step]||1;for(let k=1;k<=3;k++)$('mark'+k).classList.toggle('active',k===active);window.scrollTo({top:0,behavior:'smooth'});}
+const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function setSummary(){const p=publicRecord,view=p.presentation||{};const items=[['Cliente',p.clientName],['Proposta',p.number],['Potência',view.actualPower?Number(view.actualPower).toLocaleString('pt-BR',{maximumFractionDigits:2})+' kWp':'Conforme proposta'],['Investimento',money(p.investment||view.investment)],['Cidade',p.city||view.city],['Validade',view.validUntil||'Conforme documento']];$('summary').innerHTML=items.map(([key,value])=>'<div><span>'+escapeHTML(key)+'</span><strong>'+escapeHTML(value||'Não informado')+'</strong></div>').join('');$('name').value=p.clientName||'';$('document').value=p.clientDocument||'';for(const id of ['proposalPdf1','proposalPdf2','proposalFinal'])$(id).href=pdfHref(proposalId);for(const id of ['contractLink','contractFinal'])$(id).href=contractHref(proposalId);}
+async function init(){if(!proposalId||!/^[a-zA-Z0-9_-]{4,120}$/.test(proposalId)){show('loading');$('loading').innerHTML='<h1>Link inválido</h1><p>Solicite um novo link da proposta.</p>';return;}try{const snap=await getDoc(doc(db,'public_proposals',proposalId));if(!snap.exists())throw new Error('Esta proposta não foi encontrada. Solicite um novo link.');publicRecord=snap.data();if(publicRecord.proposalId!==proposalId)throw new Error('Identificação da proposta inconsistente.');setSummary();if(publicRecord.status==='Aceita'){if(publicRecord.acceptance?.evidenceId){show('done');$('receipt').textContent='A proposta já consta como assinada no banco de dados. Para acessar os documentos, utilize os botões abaixo.';}else{show('loading');$('loading').innerHTML='<h1>Proposta já aceita</h1><p>Esta proposta foi aceita anteriormente, mas não possui os novos comprovantes digitais. Solicite ao representante uma nova proposta para realizar a identificação e assinatura.</p>';}}else show('step1');}catch(e){console.error(e);show('loading');$('loading').innerHTML='<h1>Não foi possível carregar a proposta</h1><p id="loadingError"></p>';$('loadingError').textContent=e.message||'Verifique a conexão e as regras do Firestore.';}}
+$('accept').onclick=()=>{clearError('err1');const name=$('name').value.trim(),cpf=digits($('document').value),original=digits(publicRecord?.clientDocument||'');if(name.length<2||name.length>120){error('err1','Informe o nome completo do contratante.');return}if(![11,14].includes(cpf.length)){error('err1','Informe um CPF com 11 dígitos ou um CNPJ com 14 dígitos.');return}if(original&&original!==cpf){error('err1','O CPF/CNPJ informado é diferente do cadastrado nesta proposta. Confirme os dados com seu representante.');return}if(!$('agreeProposal').checked){error('err1','Marque a declaração de aceite comercial para abrir o contrato.');return}$('contractFrame').src=contractHref(proposalId);show('step2');};
+$('continue').onclick=()=>{clearError('err2');if(!$('agreeContract').checked){error('err2','Confirme que leu e concorda com o contrato.');return}show('step3');setupSignature();};
+document.querySelectorAll('.back1').forEach(el=>el.onclick=()=>show('step1'));
+$('back2').onclick=()=>{stopCamera();show('step2')};
+async function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}$('video').srcObject=null;$('cameraBox').classList.add('hidden');}
+async function openCamera(type){stopCamera();const labels={front:'documento — frente',back:'documento — verso',selfie:'selfie do contratante'};currentPhoto=type;$('cameraTitle').textContent='Fotografar '+labels[type];if(!navigator.mediaDevices?.getUserMedia){error('err3','Este navegador não oferece câmera segura. Abra o link no Safari ou Chrome por HTTPS.');return;}try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:type==='selfie'?'user':'environment'},width:{ideal:1280},height:{ideal:960}}});$('video').srcObject=stream;$('cameraBox').classList.remove('hidden');await $('video').play();$('cameraBox').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){console.error(e);error('err3',e.name==='NotAllowedError'?'Acesso à câmera negado. Autorize a câmera nas configurações do navegador e tente novamente.':'Não foi possível abrir a câmera: '+(e.message||e.name));}}
+document.querySelectorAll('[data-camera]').forEach(button=>button.addEventListener('click',()=>openCamera(button.dataset.camera)));
+$('cancelCamera').onclick=stopCamera;
+function compressFrame(video){const ratio=Math.min(1,900/Math.max(video.videoWidth,video.videoHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.floor(video.videoWidth*ratio));canvas.height=Math.max(1,Math.floor(video.videoHeight*ratio));canvas.getContext('2d',{alpha:false}).drawImage(video,0,0,canvas.width,canvas.height);let url=canvas.toDataURL('image/jpeg',.72),q=.66;while(url.length>210000&&q>.31){url=canvas.toDataURL('image/jpeg',q);q-=.08;}if(url.length>225000)throw new Error('A imagem está muito grande. Aproxime a câmera do documento e fotografe novamente.');return url;}
+$('snap').onclick=async()=>{if(!stream||!currentPhoto||!$('video').videoWidth)return error('err3','A câmera ainda não está pronta.');try{const src=compressFrame($('video'));data[currentPhoto]=src;const slot=$(({front:'slotFront',back:'slotBack',selfie:'slotSelfie'})[currentPhoto]);slot.querySelector('img').src=src;slot.classList.add('done');slot.querySelector('button').textContent='Refazer foto';await stopCamera();clearError('err3');}catch(e){error('err3',e.message)}};
+function setupSignature(){const canvas=$('signaturePad'),width=Math.max(280,canvas.getBoundingClientRect().width||300),dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(200*dpr);const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,200);ctx.strokeStyle='#0b2442';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';points=0;lastPoint=null;}
+function pointerCoord(e){const r=$('signaturePad').getBoundingClientRect();return {x:(e.clientX-r.left)*$('signaturePad').width/(r.width*Math.min(window.devicePixelRatio||1,2)),y:(e.clientY-r.top)*$('signaturePad').height/(r.height*Math.min(window.devicePixelRatio||1,2))};}
+const pad=$('signaturePad');pad.addEventListener('pointerdown',e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);signed=true;lastPoint=pointerCoord(e);const ctx=pad.getContext('2d');ctx.beginPath();ctx.moveTo(lastPoint.x,lastPoint.y)});pad.addEventListener('pointermove',e=>{if(!pad.hasPointerCapture(e.pointerId)||!lastPoint)return;e.preventDefault();const now=pointerCoord(e),ctx=pad.getContext('2d');ctx.lineTo(now.x,now.y);ctx.stroke();lastPoint=now;points++;});pad.addEventListener('pointerup',e=>{lastPoint=null;try{pad.releasePointerCapture(e.pointerId)}catch(_){}});$('clearSig').onclick=()=>{signed=false;setupSignature()};
+function friendly(e){const code=e?.code||'';if(code.includes('permission-denied'))return 'O Firestore negou o registro. Publique as regras do arquivo firestore.rules (v25) e mantenha o link da proposta ativo.';if(code.includes('auth/operation-not-allowed'))return 'Ative Firebase Authentication → Sign-in method → Anônimo no projeto energiasolar-67b14.';if(code.includes('auth/unauthorized-domain'))return 'O domínio deste site não está autorizado em Firebase Authentication → Settings → Authorized domains.';if(code.includes('unavailable'))return 'Sem conexão com o Firebase. Verifique a internet e tente novamente.';return e?.message||'Não foi possível salvar. Confira a internet e tente novamente.';}
+$('finish').onclick=async()=>{clearError('err3');if(!data.front||!data.back||!data.selfie)return error('err3','Capture as três imagens com a câmera: documento frente, documento verso e selfie.');if(!signed||points<3)return error('err3','Faça sua assinatura no quadro branco com o dedo ou mouse.');if(!$('agreeEvidence').checked)return error('err3','É necessário consentir com a assinatura e o armazenamento protegido dos comprovantes.');const button=$('finish');button.disabled=true;button.textContent='Registrando assinatura no Firebase...';try{await stopCamera();await auth.authStateReady();const cred=auth.currentUser|| (await signInAnonymously(auth)).user;if(!cred?.uid)throw new Error('Não foi possível identificar a sessão de assinatura.');const proposalRef=doc(db,'public_proposals',proposalId),fresh=await getDoc(proposalRef);if(!fresh.exists())throw new Error('Proposta não encontrada.');if(fresh.data().status==='Aceita')throw new Error('Esta proposta já está aceita. Não é possível assiná-la novamente.');const cpf=digits($('document').value),name=$('name').value.trim(),evidenceId=proposalId+'_'+cred.uid,evidenceRef=doc(db,'proposal_signatures',evidenceId);const date=new Date().toISOString();const evidence={proposalId,companyId:fresh.data().companyId,ownerUid:cred.uid,clientName:name,document:cpf,documentFront:data.front,documentBack:data.back,selfie:data.selfie,signature:pad.toDataURL('image/png'),consent:true,consentText:'Li e aceito o contrato e autorizo o armazenamento das imagens capturadas e da assinatura.',signedAt:date,createdAt:serverTimestamp(),userAgent:navigator.userAgent.slice(0,480),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'',version:1};try{await setDoc(evidenceRef,evidence);}catch(e){if(e.code!=='permission-denied')throw e;const prior=await getDoc(evidenceRef).catch(()=>null);if(!prior?.exists()||prior.data().ownerUid!==cred.uid||prior.data().proposalId!==proposalId)throw e;}
+      // Só marcar como aceita depois de guardar os comprovantes privados.
+      const acceptedAt=new Date().toISOString();await updateDoc(proposalRef,{status:'Aceita',acceptance:{proposalId,clientName:name,document:cpf,evidenceId,acceptedAt,signedAt:acceptedAt,userAgent:navigator.userAgent.slice(0,480),consentVersion:'v1-camera-document-selfie-signature'},acceptedAt,serverSignedAt:serverTimestamp(),updatedAt:acceptedAt});show('done');$('receipt').textContent='Comprovante registrado em '+new Date(acceptedAt).toLocaleString('pt-BR')+'. Referência: '+proposalId+'.';
+    }catch(e){console.error(e);error('err3',friendly(e));}finally{button.disabled=false;button.textContent='Assinar contrato e salvar comprovantes';}};
+init();
+</script>
+</body></html>

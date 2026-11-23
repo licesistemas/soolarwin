@@ -3053,7 +3053,7 @@ try{if(new URLSearchParams(location.search).get('abrirPdf'))document.documentEle
   const FIREBASE_CONFIG_KEY = 'solarcrm-firebase-config-v2-9-2';
   const LEGACY_FIREBASE_CONFIG_KEYS = ['solarcrm-firebase-config-v2-8','solarcrm-firebase-config-v2-7','solarcrm-firebase-config-v2-6','solarcrm-firebase-config'];
   const DEFAULT_FIREBASE_CONFIG = Object.freeze({"apiKey":"AIzaSyCYSQfnPLyV9B6osiZhsLYYrF64YLhGkMA","authDomain":"energiasolar-67b14.firebaseapp.com","databaseURL":"https://energiasolar-67b14-default-rtdb.firebaseio.com","projectId":"energiasolar-67b14","messagingSenderId":"394822890491","appId":"1:394822890491:web:5afc55e01902bbf142915e","functionsRegion":"southamerica-east1"});
-  const FIRESTORE_RULES_TEXT = `// SolarCRM Pro v24 — empresa, configurações e cadastros compartilhados em tempo real
+  const FIRESTORE_RULES_TEXT = `// SolarCRM Pro v25 - assinatura com prova privada — empresa, configurações e cadastros compartilhados em tempo real
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -3339,38 +3339,100 @@ service cloud.firestore {
       allow delete: if canReadRecord() && hasPermission('leads','delete');
     }
 
+    // Assinatura feita pela página pública com autenticação anônima efêmera.
+    // Provas com RG/CNH e selfie nunca ficam no documento público.
+    function anonymousSigner() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+    function publicProposalPath(id) {
+      return /databases/$(database)/documents/public_proposals/$(id);
+    }
+    function signatureEvidencePath(id) {
+      return /databases/$(database)/documents/proposal_signatures/$(id);
+    }
+    function publicSignatureEvidenceMatches(proposalId) {
+      return request.resource.data.acceptance is map
+        && request.resource.data.acceptance.evidenceId == proposalId + '_' + request.auth.uid
+        && exists(signatureEvidencePath(request.resource.data.acceptance.evidenceId))
+        && get(signatureEvidencePath(request.resource.data.acceptance.evidenceId)).data.proposalId == proposalId
+        && get(signatureEvidencePath(request.resource.data.acceptance.evidenceId)).data.ownerUid == request.auth.uid
+        && get(signatureEvidencePath(request.resource.data.acceptance.evidenceId)).data.document == request.resource.data.acceptance.document;
+    }
+
     match /public_proposals/{proposalId} {
-      // Página pública da proposta: permite abrir a proposta pelo QR Code/link.
+      // Leitura pública somente por ID exato; não liberar listagem pública.
       allow get: if true;
       allow list: if signedIn() && (isPreapprovedAdminAuth() || isActiveProfile());
-
-      // O CRM, logado, cria/publica a proposta online.
       allow create: if canCreateRecord()
         && (hasPermission('proposals','create') || hasPermission('proposals','approve'))
         && request.resource.data.proposalId == proposalId;
-
-      // O CRM logado pode atualizar a proposta publicada.
       allow update: if canUpdateRecord()
         && (hasPermission('proposals','edit') || hasPermission('proposals','approve'));
 
-      // O cliente, sem login, pode apenas registrar aceite público.
-      allow update: if request.auth == null
+      // Um aceite final exige comprovantes privados previamente salvos pelo próprio signatário.
+      // Não permite modificar valores, escopo, cadastro ou dados comerciais da proposta.
+      allow update: if anonymousSigner()
+        && resource.data.status != 'Aceita'
+        && resource.data.proposalId == proposalId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'status',
-          'acceptance',
-          'acceptedAt',
-          'updatedAt'
+          'status','acceptance','acceptedAt','serverSignedAt','updatedAt'
         ])
         && request.resource.data.status == 'Aceita'
         && request.resource.data.acceptance is map
+        && request.resource.data.acceptance.keys().hasOnly([
+          'proposalId','clientName','document','evidenceId','acceptedAt','signedAt','userAgent','consentVersion'
+        ])
         && request.resource.data.acceptance.proposalId == proposalId
+        && request.resource.data.acceptance.clientName is string
+        && request.resource.data.acceptance.clientName.size() >= 2
+        && request.resource.data.acceptance.clientName.size() <= 120
         && request.resource.data.acceptance.document is string
-        && (
-          resource.data.clientDocument == ''
-          || request.resource.data.acceptance.document == resource.data.clientDocument
-        );
-
+        && (resource.data.clientDocument == '' || request.resource.data.acceptance.document == resource.data.clientDocument)
+        && request.resource.data.serverSignedAt == request.time
+        && publicSignatureEvidenceMatches(proposalId);
       allow delete: if canReadRecord() && hasPermission('proposals','delete');
+    }
+
+    match /proposal_signatures/{evidenceId} {
+      // Documento frontal/verso, selfie e assinatura são PRIVADOS.
+      allow create: if anonymousSigner()
+        && request.resource.data.keys().hasOnly([
+          'proposalId','companyId','ownerUid','clientName','document',
+          'documentFront','documentBack','selfie','signature','consent',
+          'consentText','signedAt','createdAt','userAgent','timeZone','version'
+        ])
+        && request.resource.data.proposalId is string
+        && evidenceId == request.resource.data.proposalId + '_' + request.auth.uid
+        && exists(publicProposalPath(request.resource.data.proposalId))
+        && get(publicProposalPath(request.resource.data.proposalId)).data.status != 'Aceita'
+        && request.resource.data.companyId == get(publicProposalPath(request.resource.data.proposalId)).data.companyId
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.document is string
+        && (get(publicProposalPath(request.resource.data.proposalId)).data.clientDocument == '' || request.resource.data.document == get(publicProposalPath(request.resource.data.proposalId)).data.clientDocument)
+        && request.resource.data.clientName is string
+        && request.resource.data.clientName.size() >= 2
+        && request.resource.data.clientName.size() <= 120
+        && request.resource.data.consent == true
+        && request.resource.data.documentFront is string
+        && request.resource.data.documentFront.size() > 1000
+        && request.resource.data.documentFront.size() < 230000
+        && request.resource.data.documentBack is string
+        && request.resource.data.documentBack.size() > 1000
+        && request.resource.data.documentBack.size() < 230000
+        && request.resource.data.selfie is string
+        && request.resource.data.selfie.size() > 1000
+        && request.resource.data.selfie.size() < 230000
+        && request.resource.data.signature is string
+        && request.resource.data.signature.size() > 100
+        && request.resource.data.signature.size() < 100000
+        && request.resource.data.createdAt == request.time;
+      allow get: if (anonymousSigner() && resource.data.ownerUid == request.auth.uid)
+        || (isAdmin() && belongsTo(resource.data.companyId));
+      allow list: if isAdmin() && belongsTo(resource.data.companyId);
+      // Evidências não podem ser substituídas. Exclusão só por administrador,
+      // conforme a política de retenção e obrigações legais da empresa.
+      allow update: if false;
+      allow delete: if isAdmin() && belongsTo(resource.data.companyId);
     }
 
     match /proposals/{id} {
@@ -6944,17 +7006,9 @@ service cloud.firestore {
     const base=(location.origin&&location.origin!=='null')?`${location.origin}${location.pathname.replace(/[^/]*$/,'')}`:location.href.replace(/[^/]*$/,'');
     const params=new URLSearchParams();
     if(proposal?.id)params.set('id',proposal.id);
-    const cpf=normalizeCpfCnpj(proposal?.client?.document||'');
-    if(cpf)params.set('cpf',cpf);
-    if(proposal?.number)params.set('num',proposal.number);
-    if(proposal?.client?.name)params.set('name',proposal.client.name);
-    const calc=proposal?calculateProposal(proposal):null;
-    if(calc?.actualPower)params.set('power',number(calc.actualPower,2));
-    if(proposal?.client?.city)params.set('city',proposal.client.city);
-    const finalPdf=pdfUrl||proposal?.publicPdfUrl||'';
-    if(finalPdf)params.set('pdf',finalPdf);
-    return `${base}proposta.html${params.toString()?`?${params.toString()}`:''}`;
+    return `${base}proposta.html?${params.toString()}`;
   }
+
   function publicProposalPdfSnapshot(proposal){
     const snap=deepClone(proposal||{});
     // O registro público precisa conter somente o necessário para remontar o PDF.
@@ -6979,9 +7033,9 @@ service cloud.firestore {
       return src && !src.startsWith('data:');
     }).slice(0,4):[];
     return firestoreSafeRecord({
-      id:company.id||state.currentCompanyId||'', name:company.name||'', tradeName:company.tradeName||'', website:company.website||'', email:company.email||'', phone:company.phone||'', city:company.city||'',
+      id:company.id||state.currentCompanyId||'', name:company.name||'', tradeName:company.tradeName||'', document:company.document||'', address:company.address||'', website:company.website||'', email:company.email||'', phone:company.phone||'', city:company.city||'',
       logo:company.logo||'', logoDataUrl:String(company.logoDataUrl||'').startsWith('data:')?'':(company.logoDataUrl||''), clientsCount:Number(company.clientsCount||0), installedPowerMW:Number(company.installedPowerMW||0),
-      workPhotos, financingBanks:Array.isArray(company.financingBanks)?company.financingBanks:[]
+      workPhotos, contractEditor:company.contractEditor||null, financingBanks:Array.isArray(company.financingBanks)?company.financingBanks:[]
     });
   }
 
@@ -7004,7 +7058,7 @@ service cloud.firestore {
     return {
       id:proposal.id, companyId:state.currentCompanyId, proposalId:proposal.id, number:proposal.number||'', status:proposal.status||'Enviada',
       clientName:client.name||'', clientDocument:normalizeCpfCnpj(client.document||''), clientPhone:client.phone||'', clientEmail:client.email||'', city:client.city||'',
-      companyName:company.tradeName||company.name||'Empresa', companyWebsite:company.website||'', companyEmail:company.email||'', companyPhone:company.phone||'', companyLogo:logoUrl,
+      companyName:company.tradeName||company.name||'Empresa', companyDocument:company.document||'', companyAddress:company.address||'', companyWebsite:company.website||'', companyEmail:company.email||'', companyPhone:company.phone||'', companyLogo:logoUrl,
       actualPower:Number(c.actualPower||0), annualGeneration:Number(c.annualGeneration||0), monthlyGeneration:Number(c.monthlyGeneration||0), monthlySaving:Number(c.monthlySaving||0), annualSaving:Number(c.annualSaving||0), investment:Number(proposal.commercial?.price||0), payback:Number(c.payback||0), beneficiaries:normalizeProposalBeneficiaries(proposal.beneficiaries).filter(item=>item.name||item.consumerUnit||item.city||item.averageConsumption>0),
       additionalItemsTitle:String(proposal.additionalItemsTitle||'Itens adicionais e escopo complementar'), additionalItems:normalizeProposalAdditionalItems(proposal.additionalItems),
       schedule:normalizeProposalSchedule(proposal.schedule).map(row=>({stage:row[0],description:row[1],deadline:row[2]})), guarantees:{panels:proposal.guarantees?.panels||'',inverters:proposal.guarantees?.inverters||'',structure:proposal.guarantees?.structure||'',installation:proposal.guarantees?.installation||''},
@@ -9429,7 +9483,7 @@ text-indent:8mm;
 .evr-back-city{font-size:22px;font-weight:900;letter-spacing:.03em}
 .evr-back-text{font-size:18px;line-height:1.28;letter-spacing:.06em;text-transform:uppercase;color:#eaf2f7}
 
-</style></head><body><div class="cw-actions"><button class="cw-secondary" onclick="window.close()">Fechar</button><button class="cw-secondary" onclick="try{parent.document.getElementById('contractPreviewCompactPrint')?.click()}catch(e){}">Baixar em PDF</button><button class="cw-primary" onclick="document.body.classList.remove('cw-compact-print');window.print()">Imprimir / salvar PDF</button></div>${pages.join('')}</body></html>`;
+</style></head><body><div class="cw-actions"><button class="cw-secondary" onclick="window.close()">Fechar</button><button class="cw-secondary" onclick="try{const btn=parent.document.getElementById('contractPreviewCompactPrint');if(btn)btn.click();else window.print()}catch(e){window.print()}">Baixar em PDF</button><button class="cw-primary" onclick="document.body.classList.remove('cw-compact-print');window.print()">Imprimir / salvar PDF</button></div>${pages.join('')}</body></html>`;
   }
 
   function compactContractPages(doc){
@@ -9565,6 +9619,7 @@ text-indent:8mm;
       <div class="modal-header">
         <div><p class="eyebrow">Documento comercial</p><h2 id="contractPreviewTitle">Contrato SoolarWin</h2></div>
         <div class="header-actions">
+          <button id="contractEvidenceBtn" class="btn btn-ghost" type="button" style="display:none">Ver documento e selfie</button>
           <button id="contractPreviewCompactPrint" class="btn btn-secondary" type="button">Baixar em PDF</button>
           <button id="contractPreviewPrint" class="btn btn-primary" type="button">Imprimir / salvar PDF</button>
           <button id="contractPreviewDownload" class="btn btn-ghost" type="button">Baixar HTML</button>
@@ -9589,9 +9644,51 @@ text-indent:8mm;
     const frame=modal.querySelector('#contractPreviewFrame');
     const title=modal.querySelector('#contractPreviewTitle');
     if(title)title.textContent=`Contrato · ${contract.clientName||'Cliente'}`;
+    const evidenceButton=modal.querySelector('#contractEvidenceBtn');
+    const publicRow=companyRows('public_proposals').find(row=>row.proposalId===contract.proposalId||row.id===contract.proposalId);
+    const evidenceId=publicRow?.acceptance?.evidenceId||companyRows('proposals').find(row=>row.id===contract.proposalId)?.acceptance?.evidenceId||'';
+    if(evidenceButton){
+      evidenceButton.style.display=evidenceId?'inline-flex':'none';
+      evidenceButton.onclick=async()=>{
+        if(!window.FirebaseCRM?.syncReady){toast('Acesso restrito','Entre no CRM para visualizar o documento e a selfie.','error');return;}
+        try{
+          const firestore=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+          const snap=await firestore.getDoc(firestore.doc(window.FirebaseCRM.db,'proposal_signatures',evidenceId));
+          if(!snap.exists())throw new Error('Comprovantes não encontrados no Firebase.');
+          const d=snap.data();
+          const overlay=document.createElement('div');
+          overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(5,16,28,.93);overflow:auto;padding:24px;color:white;font-family:Arial,sans-serif';
+          overlay.innerHTML='<div style="max-width:1000px;margin:0 auto"><button type="button" id="closeEvidence" style="float:right;padding:12px;border:0;border-radius:9px;cursor:pointer">Fechar ✕</button><h2>Comprovantes da assinatura</h2><p id="evidenceInfo"></p><div id="evidencePhotos" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px"></div></div>';
+          overlay.querySelector('#evidenceInfo').textContent=`${d.clientName||''} · ${d.signedAt||''} · Proposta ${d.proposalId||''}`;
+          const host=overlay.querySelector('#evidencePhotos');
+          for(const [label,key] of [['Documento — frente','documentFront'],['Documento — verso','documentBack'],['Selfie ao vivo','selfie'],['Assinatura','signature']]){
+            const box=document.createElement('div');const title=document.createElement('h3');title.textContent=label;
+            const img=document.createElement('img');img.alt=label;img.src=d[key];img.style.cssText='width:100%;max-height:420px;object-fit:contain;background:white;border-radius:12px';
+            box.append(title,img);host.appendChild(box);
+          }
+          overlay.querySelector('#closeEvidence').onclick=()=>overlay.remove();
+          document.body.appendChild(overlay);
+        }catch(e){console.error(e);toast('Comprovantes indisponíveis',e.message||'Verifique as permissões para proposal_signatures.','error');}
+      };
+    }
+
     if(frame){
       frame.onload=()=>{try{compactContractPages(frame.contentDocument);}catch(error){console.warn(error);}};
       frame.srcdoc=html;
+      // A prévia e o PDF do CRM incluem a assinatura verdadeira quando o comprovante privado existe.
+      if(evidenceId&&window.FirebaseCRM?.syncReady){
+        (async()=>{
+          try{
+            const firestore=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+            const proof=await firestore.getDoc(firestore.doc(window.FirebaseCRM.db,'proposal_signatures',evidenceId));
+            if(!proof.exists()||!proof.data().signature)return;
+            const signature=proof.data().signature;
+            const newHtml=html.replace('<div><i></i><strong>CONTRATANTE</strong>',
+              '<div><img src="'+signature+'" alt="Assinatura do contratante" style="max-width:100%;height:22mm;object-fit:contain;display:block;margin:auto auto 2mm"><i></i><strong>CONTRATANTE</strong>');
+            frame.srcdoc=newHtml;
+          }catch(error){console.warn('Não foi possível adicionar a assinatura privada na prévia:',error);}
+        })();
+      }
     }
     const compactPrintBtn=modal.querySelector('#contractPreviewCompactPrint');
     if(compactPrintBtn)compactPrintBtn.onclick=async()=>{
@@ -11848,6 +11945,8 @@ ${company.tradeName||company.name}`:''}`;
       clientName:acceptance.clientName||publicRecord.clientName||proposal.client?.name||'',
       document:documentNo,
       signature:acceptance.signature||'',
+      evidenceId:acceptance.evidenceId||'',
+      signedAt:acceptance.signedAt||acceptedAt,
       acceptedAt,
       ip:acceptance.ip||'Aceite público',
       userAgent:acceptance.userAgent||'Página pública'
@@ -13223,7 +13322,7 @@ Sem plano Blaze, o CRM não exclui a conta do Firebase Auth automaticamente. Est
 
   function publicCompanyFromProposalRecord(record={}){
     return {
-      id:record.companyId||'', name:record.companyName||'', tradeName:record.companyName||'', website:record.companyWebsite||'', email:record.companyEmail||'', phone:record.companyPhone||'', city:record.city||'',
+      id:record.companyId||'', name:record.companyName||'', tradeName:record.companyName||'', document:record.companyDocument||'', address:record.companyAddress||'', website:record.companyWebsite||'', email:record.companyEmail||'', phone:record.companyPhone||'', city:record.city||'',
       logo:record.companyLogo||'', logoDataUrl:'', clientsCount:0, installedPowerMW:0, workPhotos:[], financingBanks:[]
     };
   }
@@ -13278,8 +13377,74 @@ Sem plano Blaze, o CRM não exclui a conta do Firebase Auth automaticamente. Est
     const record=snap.data()||{};
     return {
       proposal:record.pdfProposal||proposalFromPublicPdfRecord(record),
-      company:record.pdfCompany||publicCompanyFromProposalRecord(record)
+      company:record.pdfCompany||publicCompanyFromProposalRecord(record),
+      publicRecord:record
     };
+  }
+
+  // Rota pública de visualização do contrato comercial original do CRM.
+  // Não inicia sessão administrativa: usa apenas a cópia da proposta publicada.
+  async function openRequestedPublicContract(){
+    const id=String(new URLSearchParams(location.search).get('contratoPublico')||'').trim();
+    if(!id)return false;
+    ensureRepresentativePdfOverlay();
+    setRepresentativePdfStatus('Carregando contrato completo e cláusulas...');
+    try{
+      const payload=await fetchPublicRepresentativePdfPayload(id);
+      const proposal=deepClone(payload.proposal);
+      const publicRecord=payload.publicRecord||{};
+      const company={...defaultCompany,...deepClone(payload.company||{}),id:payload.company?.id||proposal.companyId||publicRecord.companyId};
+      state.currentCompanyId=company.id;
+      state.company=company;
+      proposal.companyId=company.id;
+      state.proposals=[proposal];
+      state.clients=[{
+        id:'public-client',companyId:company.id,
+        name:proposal.client?.name||publicRecord.clientName||'',
+        document:proposal.client?.document||publicRecord.clientDocument||'',
+        address:proposal.client?.address||'',city:proposal.client?.city||''
+      }];
+      const contract={
+        id:'public-contract-'+id,companyId:company.id,proposalId:id,clientId:'public-client',
+        clientName:proposal.client?.name||publicRecord.clientName||'',
+        clientDocument:proposal.client?.document||publicRecord.clientDocument||'',
+        value:Number(proposal.commercial?.price||0),
+        paymentMethod:proposal.commercial?.paymentMethod||'',
+        status:publicRecord.status==='Aceita'?'Assinado':'Aguardando assinatura',
+        createdAt:publicRecord.publishedAt||new Date().toISOString(),
+        signedAt:publicRecord.acceptedAt||''
+      };
+      state.contracts=[contract];state.works=[];state.homologations=[];
+      let html=renderContractHtml(contract);
+      // Para o próprio signatário, injeta a assinatura do documento privado no modelo.
+      // O arquivo nunca expõe imagem de documento/selfie ou da assinatura para visitantes anônimos.
+      const evidenceId=publicRecord.acceptance?.evidenceId||'';
+      if(publicRecord.status==='Aceita'&&evidenceId){
+        try{
+          const fbApp=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
+          const fbAuth=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
+          const fbDb=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+          let app=fbApp.getApps().find(a=>a.name==='solarcrm-public-sign');
+          if(!app)app=fbApp.initializeApp(DEFAULT_FIREBASE_CONFIG,'solarcrm-public-sign');
+          const auth=fbAuth.getAuth(app);
+          await auth.authStateReady();
+          if(auth.currentUser&&evidenceId===id+'_'+auth.currentUser.uid){
+            const evidence=await fbDb.getDoc(fbDb.doc(fbDb.getFirestore(app),'proposal_signatures',evidenceId));
+            if(evidence.exists()&&evidence.data().signature){
+              const signatureUrl=evidence.data().signature;
+              html=html.replace('<div class="cw-signatures">','<div class="cw-signatures">');
+              // Insere sobre a linha de assinatura do contratante, sem alterar as demais páginas.
+              html=html.replace('<div><i></i><strong>CONTRATANTE</strong>', '<div><img src="'+signatureUrl+'" alt="Assinatura digital do cliente" style="max-width:100%;height:22mm;object-fit:contain;display:block;margin:auto auto 2mm"><i></i><strong>CONTRATANTE</strong>');
+            }
+          }
+        }catch(e){console.warn('Assinatura privada não carregada; contrato continua disponível:',e);}
+      }
+      document.open();document.write(html);document.close();
+    }catch(error){
+      console.error('Contrato público:',error);
+      setRepresentativePdfStatus(error.message||'Não foi possível abrir o contrato.');
+    }
+    return true;
   }
 
   async function openRequestedRepresentativePdf(){
@@ -13314,7 +13479,7 @@ Sem plano Blaze, o CRM não exclui a conta do Firebase Auth automaticamente. Est
 
   document.getElementById('downloadEvProposalPdfBtn')?.addEventListener('click',generateEvProposalPDF);
 
-  document.addEventListener('DOMContentLoaded',async()=>{const pdfId=representativePdfRequestId();if(pdfId){ensureRepresentativePdfOverlay();await openRequestedRepresentativePdf();return;}await init();autoConnectFirebase();});
+  document.addEventListener('DOMContentLoaded',async()=>{if(new URLSearchParams(location.search).has('contratoPublico')){await openRequestedPublicContract();return;}const pdfId=representativePdfRequestId();if(pdfId){ensureRepresentativePdfOverlay();await openRequestedRepresentativePdf();return;}await init();autoConnectFirebase();});
 })();
 
 </script>
